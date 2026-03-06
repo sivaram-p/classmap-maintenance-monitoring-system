@@ -1,0 +1,240 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Student Dashboard – {{ user.username }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .card {
+        max-width: 820px !important;
+    }
+
+    /* ── Stat strip ── */
+    .stat-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .stat-box {
+        flex: 1;
+        min-width: 120px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 16px 18px;
+        text-align: center;
+        transition: border-color 0.2s;
+    }
+
+    .stat-box:hover {
+        border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .stat-box .num {
+        font-size: 28px;
+        font-weight: 700;
+        color: #f1f5f9;
+        line-height: 1;
+    }
+
+    .stat-box .lbl {
+        font-size: 11px;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-top: 4px;
+    }
+
+    .stat-box .num.blue {
+        color: #60a5fa;
+    }
+
+    .stat-box .num.green {
+        color: #4ade80;
+    }
+
+    .stat-box .num.purple {
+        color: #a5b4fc;
+    }
+
+    /* ── Action cards ── */
+    .action-section {
+        margin-bottom: 20px;
+    }
+
+    .action-title {
+        font-size: 11px;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .action-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 12px;
+        padding: 11px 20px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border: none;
+        font-family: inherit;
+        white-space: nowrap;
+    }
+
+    .action-btn.primary {
+        background: #ffffff;
+        color: #0f172a;
+    }
+
+    .action-btn.primary:hover {
+        background: #f1f5f9;
+        box-shadow: 0 0 22px rgba(255, 255, 255, 0.20);
+        transform: scale(1.02);
+    }
+
+    .action-btn.glass {
+        background: rgba(255, 255, 255, 0.07);
+        color: #cbd5e1;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .action-btn.glass:hover {
+        background: rgba(255, 255, 255, 0.13);
+        color: #ffffff;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        transform: translateY(-1px);
+    }
+
+    .action-btn.blue {
+        background: rgba(59, 130, 246, 0.12);
+        color: #93c5fd;
+        border: 1px solid rgba(59, 130, 246, 0.22);
+    }
+
+    .action-btn.blue:hover {
+        background: rgba(59, 130, 246, 0.24);
+        color: #bfdbfe;
+        border-color: rgba(59, 130, 246, 0.40);
+        box-shadow: 0 4px 16px rgba(59, 130, 246, 0.20);
+    }
+
+    .tip-text {
+        font-size: 12px;
+        color: #475569;
+        margin-bottom: 16px;
+        line-height: 1.6;
+    }
+
+    .email-verify-banner {
+        background: rgba(251, 191, 36, 0.08);
+        border: 1px solid rgba(251, 191, 36, 0.20);
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 13px;
+        color: #fbbf24;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block profile_details %}{% endblock %}
+
+{% block extra_content %}
+
+{% if not user.is_email_verified %}
+<div class="email-verify-banner">
+    ⚠️ Your email is not verified. Please verify to access all features.
+</div>
+{% endif %}
+
+{# ── Stat Strip ── #}
+<div class="stat-strip">
+    <div class="stat-box">
+        <div class="num blue">{{ total_reports }}</div>
+        <div class="lbl">Total Reports</div>
+    </div>
+    <div class="stat-box">
+        <div class="num green">{{ open_reports }}</div>
+        <div class="lbl">In Progress</div>
+    </div>
+    <div class="stat-box">
+        <div class="num purple">{{ resolved_reports }}</div>
+        <div class="lbl">Resolved</div>
+    </div>
+</div>
+
+{# ── My Class Info ── #}
+{% if class_section %}
+<div
+    style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.20);border-radius:14px;padding:18px 20px;margin-bottom:22px;">
+    <div
+        style="font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:700;color:#6366f1;margin-bottom:10px;">
+        🎓 My Class</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <span
+            style="background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.28);border-radius:10px;padding:5px 14px;font-size:13px;font-weight:700;color:#a5b4fc;">{{ class_section.class_no }}</span>
+        {% if section_cr %}
+        <span style="font-size:12px;color:#94a3b8;">CR1: <strong style="color:#e2e8f0;">{{ section_cr.full_name|default:section_cr.username }}</strong> <span style="color:#475569;">({{ section_cr.username }})</span></span>
+        {% endif %}
+        {% if section_cr2 %}
+        <span style="font-size:12px;color:#94a3b8;">CR2: <strong style="color:#e2e8f0;">{{ section_cr2.full_name|default:section_cr2.username }}</strong> <span style="color:#475569;">({{ section_cr2.username }})</span></span>
+        {% endif %}
+        {% if section_classroom %}
+        <a href="{% url 'reports:classroom_map' section_classroom.id %}"
+            style="background:rgba(74,222,128,0.10);border:1px solid rgba(74,222,128,0.22);border-radius:10px;padding:5px 14px;font-size:12px;color:#4ade80;font-weight:600;text-decoration:none;transition:background .2s;"
+            onmouseover="this.style.background='rgba(74,222,128,0.20)'"
+            onmouseout="this.style.background='rgba(74,222,128,0.10)'">
+            🚪 View Our Classroom ({{ section_classroom.name }})
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{# ── Section: Report a Fault ── #}
+<div class="action-section">
+    <div class="action-title">📋 Report a Classroom Issue</div>
+    <p class="tip-text">
+        Browse classrooms, open the 2D asset map, and click any faulty asset to submit a report.
+        Or choose "Other" to report a general classroom issue.
+    </p>
+    <div class="action-btns">
+        <a href="{% url 'reports:select_classroom' %}" class="action-btn primary">
+            🗺️ Open Classroom Map
+        </a>
+        <a href="{% url 'reports:my_reports' %}" class="action-btn glass">
+            📄 My Reports &amp; Status
+        </a>
+    </div>
+</div>
+
+{# ── Section: About Reports ── #}
+<div class="action-section" style="margin-top: 24px;">
+    <div class="action-title">ℹ️ How Reporting Works</div>
+    <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #64748b; line-height: 1.6;">
+        <span>1️⃣ Select a classroom and click a faulty asset on the map.</span>
+        <span>2️⃣ Describe the issue, choose severity, and optionally add a photo.</span>
+        <span>3️⃣ Your report goes to the Class Representative for review.</span>
+        <span>4️⃣ If approved, the Maintenance Admin handles it and marks it resolved.</span>
+    </div>
+</div>
+
+{% endblock %}

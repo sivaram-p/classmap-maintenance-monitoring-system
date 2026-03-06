@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ClassMap – Map Editor</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* ── Background with blobs matching main site ── */
+        body {
+            height: 100dvh;
+            background: #233d4c;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            touch-action: none;
+            position: relative;
+        }
+
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 0;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        body::before {
+            top: -10%;
+            left: -5%;
+            background: radial-gradient(circle, #3b82f6 0%, transparent 70%);
+        }
+
+        body::after {
+            bottom: -10%;
+            right: -5%;
+            background: radial-gradient(circle, #6366f1 0%, transparent 70%);
+        }
+
+        /* ── Navbar ── */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+            padding: 8px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ── Main canvas area ── */
+        .main {
+            flex: 1;
+            padding: 56px 4px 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .canvas {
+            width: 100%;
+            height: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(6px);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
+            touch-action: none;
+            border-radius: 10px;
+        }
+
+        /* ── Bottom dock ── */
+        .dock {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.10);
+            padding: 8px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ── Base button style (glass) ── */
+        button {
+            background: rgba(255, 255, 255, 0.10);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 7px 13px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            letter-spacing: 0.02em;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.20);
+            border-color: rgba(255, 255, 255, 0.30);
+            color: #ffffff;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ── Save button (primary – white fill) ── */
+        button.btn-save {
+            background: #ffffff;
+            color: #0f172a;
+            border: none;
+            font-weight: 700;
+            padding: 7px 18px;
+        }
+
+        button.btn-save:hover {
+            background: #f1f5f9;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.25);
+            transform: scale(1.02);
+        }
+
+        /* ── Danger button (delete/clear) ── */
+        button.btn-danger {
+            background: rgba(248, 113, 113, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(248, 113, 113, 0.30);
+        }
+
+        button.btn-danger:hover {
+            background: rgba(248, 113, 113, 0.28);
+            box-shadow: 0 4px 14px rgba(248, 113, 113, 0.25);
+            color: #fca5a5;
+        }
+
+        /* ── Back button (subdued) ── */
+        button.btn-back {
+            background: rgba(148, 163, 184, 0.12);
+            color: #94a3b8;
+            border: 1px solid rgba(148, 163, 184, 0.20);
+            font-size: 12px;
+            padding: 6px 12px;
+        }
+
+        button.btn-back:hover {
+            background: rgba(148, 163, 184, 0.22);
+            color: #cbd5e1;
+        }
+
+        /* ── Dock add-buttons (slightly accented) ── */
+        .dock button {
+            background: rgba(59, 130, 246, 0.12);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.22);
+        }
+
+        .dock button:hover {
+            background: rgba(59, 130, 246, 0.25);
+            color: #bfdbfe;
+            border-color: rgba(59, 130, 246, 0.40);
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.20);
+        }
+
+        /* ── Zoom display ── */
+        #zoomDisplay {
+            min-width: 60px;
+            text-align: center;
+            color: #4ade80;
+            font-weight: 700;
+            font-size: 13px;
+            background: rgba(74, 222, 128, 0.08);
+            border: 1px solid rgba(74, 222, 128, 0.18);
+            border-radius: 8px;
+            padding: 6px 10px;
+        }
+
+        /* ── Classroom name badge in navbar ── */
+        .classroom-badge {
+            font-size: 12px;
+            font-weight: 600;
+            color: #cbd5e1;
+            letter-spacing: 0.05em;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 8px;
+            padding: 5px 12px;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 600px) {
+
+            .navbar,
+            .dock {
+                padding: 7px 8px;
+                gap: 5px;
+            }
+
+            button {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+
+            .main {
+                padding: 52px 4px 62px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            button {
+                padding: 5px 8px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        <button class="btn-back" onclick="window.location.href='/dashboard/maintenance/'">← Dashboard</button>
+        <span class="classroom-badge">{{ classroom.name }} – {{ classroom.floor.building.name }}</span>
+        <button onclick="undo()">Undo</button>
+        <button onclick="redo()">Redo</button>
+        <button onclick="groupSelected()">Group</button>
+        <button onclick="ungroupSelected()">Ungroup</button>
+        <button onclick="duplicateSelected()">Duplicate</button>
+        <button onclick="deleteSelected()" class="btn-danger">Delete</button>
+        <button onclick="rotateLeft()">⟲</button>
+        <button onclick="rotateRight()">⟳</button>
+        <button onclick="clearCanvas()" class="btn-danger">Clear</button>
+        <button onclick="downloadPNG()">PNG</button>
+        <button onclick="downloadPDF()">PDF</button>
+        <button onclick="zoomIn()">Zoom +</button>
+        <button onclick="zoomOut()">Zoom −</button>
+        <button onclick="resetZoom()">Reset Zoom</button>
+        <button onclick="saveToServer()" class="btn-save">💾 Save</button>
+        <span id="zoomDisplay">100%</span>
+    </div>
+
+    <div class="main">
+        <div class="canvas" id="wrapper">
+            <canvas id="classCanvas"></canvas>
+        </div>
+    </div>
+
+    <div class="dock">
+        <button onclick="addFan()">+ Fan</button>
+        <button onclick="addLight()">+ Light</button>
+        <button onclick="addBoard()">+ Board</button>
+        <button onclick="addProjector()">+ Projector</button>
+        <button onclick="addClock()">+ Clock</button>
+        <button onclick="addSwitch()">+ Switch</button>
+        <button onclick="addDoor()">+ Door</button>
+        <button onclick="addWindow()">+ Window</button>
+        <button onclick="addCustom()">+ Custom</button>
+        <span style="width:1px;background:rgba(255,255,255,0.15);margin:0 4px;align-self:stretch;"></span>
+        <select id="copyFromSelect"
+            style="background:rgba(15,23,42,0.7);border:1px solid rgba(255,255,255,0.18);border-radius:10px;color:#e2e8f0;padding:6px 10px;font-size:12px;font-family:inherit;cursor:pointer;max-width:200px;">
+            <option value="">— Copy From Classroom —</option>
+            {% for c in all_classrooms %}
+            <option value="{{ c.id }}">{{ c.name }} ({{ c.floor.building.name }})</option>
+            {% endfor %}
+        </select>
+        <button onclick="loadPreset()"
+            style="background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.35);color:#a5b4fc;">📋 Load
+            Preset</button>
+    </div>
+
+    <script>
+        // Django variables for backend integration
+        const CSRF_TOKEN = '{{ csrf_token }}';
+        const SAVE_URL = "{% url 'infrastructure:save_map' classroom.id %}";
+        const ASSETS_ENDPOINT = "/map/assets/";  // + classroom_id + /
+        const initialAssets = {{ assets_json| safe }};
+
+
+        const canvas = new fabric.Canvas('classCanvas', {
+            preserveObjectStacking: true,
+            selection: true,
+            allowTouchScrolling: false
+        });
+
+        const baseWidth = 794;
+        const baseHeight = 1123;
+
+        canvas.backgroundColor = "#ffffff";   // ← restored: white canvas background like original
+
+        /* ---------------- CONTROL STYLE ---------------- */
+        fabric.Object.prototype.cornerSize = 10;
+        fabric.Object.prototype.touchCornerSize = 20;
+        fabric.Object.prototype.cornerStyle = 'circle';
+        fabric.Object.prototype.cornerColor = '#4CAF50';
+        fabric.Object.prototype.borderColor = '#4CAF50';
+        fabric.Object.prototype.transparentCorners = false;
+
+        /* ---------------- FIT + ZOOM SYSTEM ---------------- */
+        let fitScale = 1;
+        let currentZoom = 1;
+        const zoomStep = 0.1;
+        const maxZoom = 3;
+        const minZoom = 0.2;
+
+        function updateZoomDisplay() {
+            document.getElementById("zoomDisplay").innerText = Math.round(currentZoom * 100) + "%";
+        }
+
+        function applyZoom(centerPoint = null) {
+            const totalScale = fitScale * currentZoom;
+
+            canvas.setDimensions({
+                width: baseWidth * totalScale,
+                height: baseHeight * totalScale
+            });
+
+            if (centerPoint) {
+                canvas.zoomToPoint(centerPoint, totalScale);
+            } else {
+                canvas.setZoom(totalScale);
+            }
+
+            canvas.renderAll();
+        }
+
+        function fitToScreen() {
+            const wrapper = document.getElementById('wrapper');
+            if (!wrapper) return;
+
+            const w = wrapper.clientWidth;
+            const h = wrapper.clientHeight;
+
+            fitScale = Math.min(w / baseWidth, h / baseHeight);
+            fitScale = Math.max(fitScale, 0.35); // prevent too small on narrow screens
+
+            applyZoom();
+            updateZoomDisplay();
+        }
+
+        function zoomIn() {
+            if (currentZoom < maxZoom) {
+                currentZoom += zoomStep;
+                applyZoom();
+                updateZoomDisplay();
+            }
+        }
+
+        function zoomOut() {
+            if (currentZoom > minZoom) {
+                currentZoom -= zoomStep;
+                applyZoom();
+                updateZoomDisplay();
+            }
+        }
+
+        function resetZoom() {
+            currentZoom = 1;
+            applyZoom();
+            updateZoomDisplay();
+        }
+
+        window.addEventListener('resize', fitToScreen);
+        setTimeout(() => {
+            fitToScreen();
+        }, 80);
+
+        /* Prevent pinch zoom */
+        const canvasElement = document.getElementById('classCanvas');
+        canvasElement.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+        canvasElement.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+        canvasElement.addEventListener('gesturestart', e => e.preventDefault());
+        canvasElement.addEventListener('gesturechange', e => e.preventDefault());
+        canvasElement.addEventListener('gestureend', e => e.preventDefault());
+
+        /* ---------------- HISTORY ---------------- */
+        let history = [];
+        let historyIndex = -1;
+        let isRestoring = false;
+
+        function saveState() {
+            if (isRestoring) return;
+            const state = JSON.stringify(canvas.toJSON());
+            if (historyIndex >= 0 && history[historyIndex] === state) return;
+            history = history.slice(0, historyIndex + 1);
+            history.push(state);
+            historyIndex++;
+        }
+
+        function undo() {
+            if (historyIndex > 0) {
+                isRestoring = true;
+                historyIndex--;
+                canvas.loadFromJSON(history[historyIndex], () => {
+                    applyZoom();
+                    isRestoring = false;
+                });
+            }
+        }
+
+        function redo() {
+            if (historyIndex < history.length - 1) {
+                isRestoring = true;
+                historyIndex++;
+                canvas.loadFromJSON(history[historyIndex], () => {
+                    applyZoom();
+                    isRestoring = false;
+                });
+            }
+        }
+
+        canvas.on({
+            'object:added': () => { if (!isRestoring) saveState(); },
+            'object:modified': () => { if (!isRestoring) saveState(); },
+            'object:removed': () => { if (!isRestoring) saveState(); },
+            'object:moving': e => keepInsideCanvas(e.target)
+        });
+
+        /* ---------------- BOUNDARY ---------------- */
+        function keepInsideCanvas(obj) {
+            obj.setCoords();                     // make sure bounding info is fresh
+            const bound = obj.getBoundingRect(true);  // true = use transformed (rotated) coords
+
+            // Calculate how much we need to push the object back
+            let dx = 0;
+            let dy = 0;
+
+            if (bound.left < 0) {
+                dx = -bound.left;                // push right
+            }
+            if (bound.top < 0) {
+                dy = -bound.top;                 // push down
+            }
+            if (bound.left + bound.width > baseWidth) {
+                dx = baseWidth - (bound.left + bound.width);   // push left
+            }
+            if (bound.top + bound.height > baseHeight) {
+                dy = baseHeight - (bound.top + bound.height);  // push up
+            }
+
+            // Apply the minimal correction (only one direction usually wins per axis)
+            if (dx !== 0) obj.left += dx;
+            if (dy !== 0) obj.top += dy;
+
+            obj.setCoords();  // important: refresh coords after move
+        }
+        /* ---------------- OBJECT CREATION ---------------- */
+        let offsetCounter = 0;
+
+        function createObject(text, w, h, color) {
+            const rect = new fabric.Rect({
+                width: w, height: h, fill: color, stroke: 'black', strokeWidth: 2,
+                originX: 'center', originY: 'center'
+            });
+
+            const label = new fabric.Text(text, {
+                fontSize: 16, fontWeight: 'bold',
+                originX: 'center', originY: 'center', fill: 'black'
+            });
+
+            offsetCounter += 20;
+
+            return new fabric.Group([rect, label], {
+                left: 100 + offsetCounter,
+                top: 100 + offsetCounter,
+                assetType: text.toLowerCase()
+            });
+        }
+
+        function addFan() { canvas.add(createObject("Fan", 60, 60, "#e3f2fd")); }
+        function addLight() { canvas.add(createObject("Light", 80, 30, "#fff9c4")); }
+        function addBoard() { canvas.add(createObject("Board", 200, 80, "#c8e6c9")); }
+        function addProjector() { canvas.add(createObject("Projector", 120, 50, "#ffe0b2")); }
+        function addClock() { canvas.add(createObject("Clock", 70, 70, "#f8bbd0")); }
+        function addSwitch() { canvas.add(createObject("Switch", 100, 50, "#d7ccc8")); }
+        function addDoor() { canvas.add(createObject("Door", 80, 150, "#bcaaa4")); }
+        function addWindow() { canvas.add(createObject("Window", 150, 80, "#b3e5fc")); }
+
+        function addCustom() {
+            const name = prompt("Enter object name:");
+            if (name) canvas.add(createObject(name, 100, 80, "#e1bee7"));
+        }
+
+        /* ---------------- CONTROLS ---------------- */
+        function groupSelected() {
+            const active = canvas.getActiveObject();
+            if (active?.type === 'activeSelection') {
+                active.toGroup();
+                saveState();
+            }
+        }
+
+        function ungroupSelected() {
+            const active = canvas.getActiveObject();
+            if (active?.type === 'group') {
+                active.toActiveSelection();
+                saveState();
+            }
+        }
+
+        function duplicateSelected() {
+            const active = canvas.getActiveObject();
+            if (!active) return;
+            active.clone(cloned => {
+                cloned.set({ left: active.left + 30, top: active.top + 30 });
+                canvas.add(cloned);
+                canvas.setActiveObject(cloned);
+                saveState();
+            });
+        }
+
+        function deleteSelected() {
+            canvas.getActiveObjects().forEach(obj => canvas.remove(obj));
+            canvas.discardActiveObject().renderAll();
+            saveState();
+        }
+
+        function rotateLeft() {
+            const active = canvas.getActiveObject();
+            if (active) {
+                active.rotate((active.angle - 15) % 360);
+                canvas.renderAll();
+                saveState();
+            }
+        }
+
+        function rotateRight() {
+            const active = canvas.getActiveObject();
+            if (active) {
+                active.rotate((active.angle + 15) % 360);
+                canvas.renderAll();
+                saveState();
+            }
+        }
+
+        function clearCanvas() {
+            if (confirm("Clear Canvas?")) {
+                canvas.clear();
+                canvas.backgroundColor = "#ffffff";
+                saveState();
+            }
+        }
+
+        /* ---------------- LOAD EXISTING ASSETS FROM BACKEND ---------------- */
+        function getColorForType(type) {
+            const colors = {
+                fan: '#e3f2fd',
+                light: '#fff9c4',
+                board: '#c8e6c9',
+                projector: '#ffe0b2',
+                clock: '#f8bbd0',
+                switch: '#d7ccc8',
+                door: '#bcaaa4',
+                window: '#b3e5fc',
+                ac: '#d1f2eb',
+                default: '#e1bee7'
+            };
+            const key = (type || 'default').toLowerCase();
+            return colors[key] || colors.default;
+        }
+
+        function loadInitialAssets() {
+            if (!Array.isArray(initialAssets)) return;
+
+            initialAssets.forEach(asset => {
+                const rect = new fabric.Rect({
+                    width: asset.width,
+                    height: asset.height,
+                    fill: getColorForType(asset.asset_type),
+                    stroke: 'black',
+                    strokeWidth: 2,
+                    originX: 'center',
+                    originY: 'center'
+                });
+
+                const labelText = (asset.asset_type || 'Asset');
+                const label = new fabric.Text(labelText.charAt(0).toUpperCase() + labelText.slice(1), {
+                    fontSize: 16,
+                    fontWeight: 'bold',
+                    originX: 'center',
+                    originY: 'center',
+                    fill: 'black'
+                });
+
+                const group = new fabric.Group([rect, label], {
+                    left: asset.position_x,
+                    top: asset.position_y,
+                    angle: asset.rotation || 0,
+                    assetType: asset.asset_type || 'custom'
+                });
+
+                canvas.add(group);
+            });
+
+            canvas.renderAll();
+            saveState();
+        }
+
+        /* ---------------- EXPORT ---------------- */
+        function downloadPNG() {
+            const dataURL = canvas.toDataURL({ format: 'png', multiplier: 2, quality: 1 });
+            const link = document.createElement('a');
+            link.href = dataURL;
+            link.download = "classmap.png";
+            link.click();
+        }
+
+        function downloadPDF() {
+            const dataURL = canvas.toDataURL({ format: 'png', multiplier: 2, quality: 1 });
+            const pdf = new jspdf.jsPDF({ orientation: "portrait", unit: "px", format: [baseWidth, baseHeight] });
+            pdf.addImage(dataURL, 'PNG', 0, 0, baseWidth, baseHeight);
+            pdf.save("classmap.pdf");
+        }
+
+        saveState();
+
+        /* ---------------- SAVE TO BACKEND ---------------- */
+        function saveToServer() {
+            const payloadAssets = [];
+
+            canvas.getObjects().forEach(obj => {
+                if (obj.type === 'group') {
+                    const rect = obj.getObjects('rect')[0];
+                    if (!rect) return;
+
+                    const assetType =
+                        obj.assetType ||
+                        (obj._objects && obj._objects[1] && obj._objects[1].text.toLowerCase()) ||
+                        'custom';
+
+                    payloadAssets.push({
+                        asset_type: assetType,
+                        position_x: Math.round(obj.left * 100) / 100,
+                        position_y: Math.round(obj.top * 100) / 100,
+                        width: Math.round(rect.width * 100) / 100,
+                        height: Math.round(rect.height * 100) / 100,
+                        rotation: Math.round((obj.angle || 0) * 100) / 100
+                    });
+                }
+            });
+
+            fetch(SAVE_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': CSRF_TOKEN
+                },
+                body: JSON.stringify({ assets: payloadAssets })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Map saved successfully!');
+                    } else {
+                        alert('Save failed: ' + (data.error || 'Unknown error'));
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Could not save – check console for details.');
+                });
+        }
+
+        // ── Copy From Preset ──────────────────────────────────────────────
+        function loadPreset() {
+            const sel = document.getElementById('copyFromSelect');
+            const srcId = sel.value;
+            if (!srcId) { alert('Please select a classroom to copy from.'); return; }
+
+            fetch(ASSETS_ENDPOINT + srcId + '/', {
+                headers: { 'X-CSRFToken': CSRF_TOKEN }
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.error) { alert('Error: ' + data.error); return; }
+                    const assets = data.assets || [];
+                    if (assets.length === 0) { alert('That classroom has no saved assets.'); return; }
+
+                    assets.forEach(a => {
+                        const fill = getColorForType(a.asset_type);
+                        const labelText = (a.asset_type || 'asset');
+                        const rect = new fabric.Rect({
+                            width: a.width || 80, height: a.height || 60,
+                            fill: fill, stroke: 'black', strokeWidth: 2,
+                            originX: 'center', originY: 'center'
+                        });
+                        const label = new fabric.Text(
+                            labelText.charAt(0).toUpperCase() + labelText.slice(1),
+                            { fontSize: 16, fontWeight: 'bold', originX: 'center', originY: 'center', fill: 'black' }
+                        );
+                        const group = new fabric.Group([rect, label], {
+                            left: (a.position_x || 50) + Math.random() * 30,
+                            top:  (a.position_y || 50) + Math.random() * 30,
+                            angle: a.rotation || 0,
+                            assetType: a.asset_type || 'custom'
+                        });
+                        canvas.add(group);
+                    });
+                    canvas.renderAll();
+                    saveState();
+
+                    // Toast notification
+                    const toast = document.createElement('div');
+                    toast.textContent = `✅ Loaded ${assets.length} asset(s) from "${data.classroom_name}". Press 💾 Save to keep.`;
+                    Object.assign(toast.style, {
+                        position: 'fixed', bottom: '80px', left: '50%', transform: 'translateX(-50%)',
+                        background: 'rgba(15,23,42,0.95)', border: '1px solid rgba(99,102,241,0.4)',
+                        color: '#a5b4fc', padding: '10px 22px', borderRadius: '12px', fontSize: '13px',
+                        fontWeight: '600', zIndex: '9999', boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+                        transition: 'opacity 0.5s',
+                    });
+                    document.body.appendChild(toast);
+                    setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 3500);
+                })
+                .catch(err => { console.error(err); alert('Could not load preset. Check console.'); });
+        }
+
+        // After initial fit, also load assets from backend
+        setTimeout(() => {
+            fitToScreen();
+            loadInitialAssets();
+        }, 120);
+    </script>
+</body>
+
+</html>

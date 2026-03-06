@@ -1,144 +1,155 @@
-from urllib import request
-from django.shortcuts import render,redirect
-from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.models import User
-from django.contrib.auth.decorators import login_required
-from django.contrib import messages
-from .models import addons
-from django.db import IntegrityError
+# accounts/views.py
+from django.shortcuts import render, redirect
 from django.http import HttpResponse
-from django.core.validators import validate_email
-from django.core.exceptions import ValidationError
-import logging
-logger = logging.getLogger(__name__)
+from django.contrib import messages
+from django.views import View
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 
-# Create your views here.
-def logoutuserfun(request):
-    logout(request)
-    return redirect('login')
+from .forms import RegistrationForm
+from .models import CustomUser, AdminSecretCode, UserRole
 
-def loginfun(request):
-    if request.method == 'POST':
-        username = request.POST.get('userid')
-        password = request.POST.get('password')
-
-        user = authenticate(request, username=username, password=password)
-        if user is not None:
-            login(request, user)
-            messages.success(request, f"Welcome back, {user.username}!")
-            return redirect('dashboard')
-        else:
-            messages.error(request, "Invalid username or password.")
-    return render(request, 'login.html')
-
-@login_required(login_url='login')
-def dashboardfun(request):
-    profile = addons.objects.filter(user=request.user).first()
-    return render(request, 'dashboard.html', {'profile': profile})
-
-def check_username(request):
-    username= request.GET.get('userid')
-    if len(username) < 1:
-        return HttpResponse('')
-    if not username.isalnum():
-        return HttpResponse("<span class='error'>User-ID should have only whole numbers and alphabets</span>")
-    if User.objects.filter(username=username).exists():
-        return HttpResponse("<span class='error'>User-ID already in use</span>")
-    return HttpResponse("<span class='success'>User-ID available for use</span>")
 
 def check_email(request):
-    email= request.GET.get('email')
-    if len(email) < 1:
-        return HttpResponse('')
-    try:
-        validate_email(email)
-    except ValidationError:
-        return HttpResponse("<span class='error'>Enter a valid email address</span>")
-
-    if User.objects.filter(email=email).exists():
-        return HttpResponse("<span class='error'>Email already in use</span>")
-    return HttpResponse('')
-
-def check_phone(request):
-    phone= request.GET.get('phone')
-    if len(phone) < 10 and len(phone) > 0 or len(phone) > 10:
-        if not phone.isdigit():
-            return HttpResponse("<span class='error'>Phone number must contain only digits</span>")
-        return HttpResponse("<span class='error'>Phone number must contain 10 digits</span>")
-    if addons.objects.filter(phone=phone).exists():
-        return HttpResponse("<span class='error'>Phone number already in use</span>")
-    return HttpResponse('')
-
+    """
+    HTMX real-time check: returns HTML snippet if email is invalid or taken.
+    Called by hx-get on email input.
+    """
+    email = request.GET.get('email', '').strip().lower()
+    
+    if not email:
+        return HttpResponse("")
+    
+    if not email.endswith('@cea.ac.in'):
+        return HttpResponse(
+            '<span class="error">Only @cea.ac.in college emails are allowed.</span>'
+        )
+    
+    if CustomUser.objects.filter(email__iexact=email).exists():
+        return HttpResponse(
+            '<span class="error">A user with this email already exists.</span>'
+        )
+    
+    return HttpResponse("")  # All good — no error
 
 
-def signupfun(request):
+class SignupView(View):
+    """
+    Class-based view for registration (supports HTMX partial updates).
+    """
+    template_name = 'signup.html'  # your template
+
+    def get(self, request):
+        form = RegistrationForm()
+        return render(request, self.template_name, {'form': form})
+
+    def post(self, request):
+        # Include request.FILES so profile_picture is bound and saved
+        form = RegistrationForm(request.POST, request.FILES)
+        
+        if form.is_valid():
+            # Create user
+            user = form.save(commit=False)
+            # Save the user first so that FK references (AdminSecretCode.used_by)
+            # have a valid row to point to.
+            user.save()
+
+            # Secret code handling (optional admin registration)
+            secret_code_input = form.cleaned_data.get('secret_code')
+            if secret_code_input:
+                try:
+                    secret = AdminSecretCode.objects.get(
+                        code=secret_code_input,
+                        is_used=False
+                    )
+                    user.role = UserRole.MAINTENANCE
+                    user.save(update_fields=["role"])
+                    secret.mark_used(user)
+                    messages.success(request, "Admin account registered successfully!")
+                except AdminSecretCode.DoesNotExist:
+                    messages.error(request, "Invalid or already used secret code.")
+                    # Continue as normal student
+                    messages.info(request, "Continuing as regular student.")
+            
+            # Optional: auto-login after signup
+            auth_login(request, user)
+            
+            messages.success(request, "Registration successful! Please verify your email (OTP pending).")
+
+            # If called via HTMX, you might later want to respond with a small
+            # partial; for now we always do a normal redirect.
+            return redirect('home')
+        
+        else:
+            # Invalid form → return partial with errors (HTMX swaps)
+            return render(request, self.template_name, {'form': form})
+
+
+def login_view(request):
     if request.method == 'POST':
-        username = request.POST.get('userid')
-        password1 = request.POST.get('password1')
-        password2 = request.POST.get('password2')
-        fullname = request.POST.get('fullname')
-        email = request.POST.get('email')
-        profilepic = request.FILES.get('profilepic')
-        phone = request.POST.get('phone')
-        about = request.POST.get('about')
-        if not all([fullname, email, username, phone, password1, password2]):
-            messages.error(request, "HTTP 422 - Didnt recieve all fields")
-            return render(request, 'signup.html')
-        
-        if User.objects.filter(email=email).exists():
-            messages.error(request, "HTTP 409 Conflict - Email already registered.")
-            return render(request, 'signup.html')
-        try:
-            validate_email(email)
-        except ValidationError:
-            messages.error(request, "Enter a valid email address.")
-            return render(request, 'signup.html')
+        username_or_regno = request.POST.get('username', '').strip().lower()
+        password = request.POST.get('password')
 
-        
-        if User.objects.filter(username=username).exists():
-            messages.error(request, "HTTP 409 Conflict - Username already taken.")
-            return render(request, 'signup.html')
-        if not username.isalnum():
-            messages.error(request, "User-ID should have only whole numbers and alphabets.")
-            return render(request, 'signup.html')
-        
-        if not password1.isascii():
-            messages.error(request, "Password must not contain emojis.")
-            return render(request, 'signup.html')
-        if len(password1) < 8:
-            messages.error(request, "Password must be at least 8 characters.")
-            return render(request, 'signup.html')
-        if not any(c.isalpha() for c in password1) or not any(c.isdigit() for c in password1):
-            messages.error(request, "Password must contain letters and numbers.")
-            return render(request, 'signup.html')
-        if password1 != password2:
-            messages.error(request, "Passwords do not match.")
-            return render(request, 'signup.html')
-        
-        if addons.objects.filter(phone=phone).exists():
-           messages.error(request, "HTTP 409 Conflict - Phone number already registered.")
-           return render(request, 'signup.html')
-        if not phone.isdigit():
-            messages.error(request, "Phone number must contain only digits.")
-            return render(request, 'signup.html')
-        if len(phone) != 10:
-            messages.error(request, "Phone number must contain 10 digits.")
-            return render(request, 'signup.html')
-        
-        try:
-            user = User.objects.create_user(username=username, password=password1, email=email, first_name=fullname)
-            addons.objects.create(user=user, phone=phone, about=about, profilepic=profilepic)
-        except IntegrityError:
-            messages.error(request,"400 Bad Request - sorry account creation failed")
-            return render(request,'signup.html')
-        except Exception:
-            logger.exception("Unexpected error during signup")
-            raise
+        # Determine the correct email to authenticate with:
+        # - If input contains '@' → treat as email
+        # - Else → treat as registration number (username) and map to email
+        email_for_auth = None
+        if '@' in username_or_regno:
+            email_for_auth = username_or_regno
+        else:
+            try:
+                u = CustomUser.objects.get(username__iexact=username_or_regno)
+                email_for_auth = u.email
+            except CustomUser.DoesNotExist:
+                email_for_auth = None
 
-        messages.success(request, "Account created successfully")
-        return redirect("login")
+        user = None
+        if email_for_auth:
+            user = authenticate(request, username=email_for_auth, password=password)
 
-    messages.warning(request," WARNINNG:  In case of incorrect input, the page may refresh and you may be required to re-enter your details. Please make use of the green and red validation messages displayed during form entry to verify your inputs.")
+        if user is not None:
+            auth_login(request, user)
+            messages.success(request, "Login successful!")
 
-    return render(request,'signup.html')
+            return redirect('dashboard:home')  # go to dashboard after login
+            
+        else:
+            messages.error(request, "Invalid username/email or password.")
+            return render(request, 'login.html', {})
+    
+    return render(request, 'login.html', {})
 
+
+@login_required
+def dashboard_view(request):
+    """
+    Simple role-aware dashboard:
+    - Shows basic profile information from CustomUser.
+    - Later we will extend this to show reports, class sections, etc.
+    """
+    user = request.user
+
+    # For now, we do not have separate reports / infrastructure apps,
+    # so just send counts that can be derived from the current database.
+    context = {
+        "user": user,
+        "role": user.get_role_display(),
+        "class_section": getattr(user.class_section, "class_no", None),
+        "is_email_verified": user.is_email_verified,
+        "assigned_block": user.assigned_block or None,
+        # Placeholders (will be wired to real models later)
+        "total_reports": 0,
+        "open_reports": 0,
+        "resolved_reports": 0,
+    }
+    return render(request, "dashboard.html", context)
+
+
+@login_required
+def logout_view(request):
+    """
+    Log the user out and send them back to login.
+    """
+    auth_logout(request)
+    messages.success(request, "You have been logged out.")
+    return redirect("accounts:login")

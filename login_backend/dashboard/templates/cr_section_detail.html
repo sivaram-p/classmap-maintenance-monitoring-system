@@ -1,0 +1,292 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Section — {{ section.class_no }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #64748b;
+        font-size: 13px;
+        text-decoration: none;
+        margin-bottom: 20px;
+        transition: color .2s
+    }
+
+    .back-link:hover {
+        color: #94a3b8
+    }
+
+    .detail-card {
+        background: rgba(255, 255, 255, .06);
+        border: 1px solid rgba(255, 255, 255, .10);
+        border-radius: 16px;
+        padding: 22px;
+        margin-bottom: 20px
+    }
+
+    .detail-card h3 {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: #475569;
+        margin: 0 0 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, .07)
+    }
+
+    .cr-slot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: rgba(255, 255, 255, .04);
+        border: 1px solid rgba(255, 255, 255, .08);
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin-bottom: 8px
+    }
+
+    .cr-info {
+        font-size: 13px;
+        color: #93c5fd;
+        font-weight: 600
+    }
+
+    .cr-empty {
+        font-size: 12px;
+        color: #475569;
+        font-style: italic
+    }
+
+    .promote-form {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center
+    }
+
+    .promote-form input,
+    .promote-form select,
+    .assign-form select {
+        background: rgba(15, 23, 42, .65);
+        border: 1px solid rgba(148, 163, 184, .28);
+        border-radius: 8px;
+        color: #e2e8f0;
+        padding: 6px 10px;
+        font-size: 12px;
+        font-family: inherit;
+        outline: none
+    }
+
+    .assign-form {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px
+    }
+
+    .assign-form select {
+        flex: 1
+    }
+
+    .btn-sm {
+        background: rgba(255, 255, 255, .08);
+        border: 1px solid rgba(255, 255, 255, .14);
+        border-radius: 8px;
+        color: #cbd5e1;
+        padding: 5px 12px;
+        font-size: 11px;
+        cursor: pointer;
+        font-family: inherit;
+        white-space: nowrap;
+        transition: all .2s
+    }
+
+    .btn-sm:hover {
+        background: rgba(255, 255, 255, .16)
+    }
+
+    .btn-danger-sm {
+        background: rgba(239, 68, 68, .12);
+        border-color: rgba(239, 68, 68, .25);
+        color: #fca5a5
+    }
+
+    .btn-green-sm {
+        background: rgba(74, 222, 128, .10);
+        border-color: rgba(74, 222, 128, .25);
+        color: #4ade80
+    }
+
+    .slot-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: #475569;
+        font-weight: 600;
+        margin-bottom: 4px
+    }
+
+    .student-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 5px 0;
+        font-size: 12px;
+        color: #94a3b8
+    }
+
+    .add-form {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px
+    }
+
+    .add-form input {
+        background: rgba(15, 23, 42, .65);
+        border: 1px solid rgba(148, 163, 184, .28);
+        border-radius: 10px;
+        color: #e2e8f0;
+        padding: 7px 12px;
+        font-size: 12px;
+        font-family: inherit;
+        outline: none;
+        flex: 1
+    }
+</style>
+{% endblock %}
+
+{% block extra_content %}
+<a href="{% url 'dashboard:cr_management' %}" class="back-link">← Back to all sections</a>
+<div class="dashboard-details">
+    <h1>Section: {{ section.class_no }}</h1>
+</div>
+
+{% if messages %}
+<div style="margin-bottom:16px;">
+    {% for m in messages %}
+    <div
+        style="background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.20);border-radius:10px;padding:10px 16px;margin-bottom:6px;font-size:13px;color:#4ade80;">
+        {{ m }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{# ── Assigned Classroom ── #}
+<div class="detail-card">
+    <h3>🚪 Assigned Classroom</h3>
+    {% if section.assigned_classroom %}
+    <div style="font-size:14px;font-weight:600;color:#a5b4fc;margin-bottom:12px;">
+        {{ section.assigned_classroom.name }} — {{ section.assigned_classroom.floor.building.name }}, Floor {{ section.assigned_classroom.floor.number }}
+    </div>
+    {% else %}
+    <div style="font-size:13px;color:#475569;margin-bottom:12px;">No classroom assigned yet.</div>
+    {% endif %}
+    <form method="post" action="{% url 'dashboard:assign_classroom_to_section' section.id %}" class="assign-form">
+        {% csrf_token %}
+        <select name="classroom_id">
+            <option value="">— Clear / Remove assignment —</option>
+            {% for c in available_classrooms %}
+            {% if section.assigned_classroom and section.assigned_classroom.id == c.id %}
+            <option value="{{ c.id }}" selected>{{ c.name }} ({{ c.floor.building.name }})</option>
+            {% else %}
+            <option value="{{ c.id }}">{{ c.name }} ({{ c.floor.building.name }})</option>
+            {% endif %}
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn-sm btn-green-sm">Save</button>
+    </form>
+    <p style="font-size:11px;color:#334155;margin-top:8px;">Only classrooms not already assigned to another section are
+        shown here.</p>
+</div>
+
+{# ── CR Slots ── #}
+<div class="detail-card">
+    <h3>👤 Class Representatives</h3>
+
+    <div class="slot-label">CR 1 (Primary)</div>
+    <div class="cr-slot">
+        {% if section.cr %}
+        <div>
+            <span class="cr-info">{{ section.cr.full_name|default:section.cr.username }}</span>
+            <span style="color:#475569;font-size:11px;margin-left:6px;">{{ section.cr.username }}</span>
+        </div>
+        <form method="post" action="{% url 'dashboard:demote_from_cr' section.cr.username %}">{% csrf_token %}<button
+                type="submit" class="btn-sm btn-danger-sm">Demote</button></form>
+        {% else %}
+        <span class="cr-empty">No CR 1 assigned</span>
+        {% endif %}
+    </div>
+
+    <div class="slot-label">CR 2 (Secondary)</div>
+    <div class="cr-slot">
+        {% if section.cr2 %}
+        <div>
+            <span class="cr-info">{{ section.cr2.full_name|default:section.cr2.username }}</span>
+            <span style="color:#475569;font-size:11px;margin-left:6px;">{{ section.cr2.username }}</span>
+        </div>
+        <form method="post" action="{% url 'dashboard:demote_from_cr' section.cr2.username %}">{% csrf_token %}<button
+                type="submit" class="btn-sm btn-danger-sm">Demote</button></form>
+        {% else %}
+        <span class="cr-empty">No CR 2 assigned</span>
+        {% endif %}
+    </div>
+
+    <div class="slot-label" style="margin-top:12px;">Promote a Student → CR</div>
+    <form method="post" action="{% url 'dashboard:promote_to_cr' '__placeholder__' %}"
+        id="promote-form-{{ section.id }}" class="promote-form" style="margin-top:6px;">
+        {% csrf_token %}
+        <input type="hidden" name="section_id" value="{{ section.id }}">
+        <input name="username" placeholder="Reg No." style="width:130px;" id="promote-input-{{ section.id }}">
+        <select name="cr_slot">
+            <option value="cr1">CR 1</option>
+            <option value="cr2">CR 2</option>
+        </select>
+        <button type="button" class="btn-sm btn-green-sm" onclick="submitPromote({{ section.id }})">⬆ Promote</button>
+    </form>
+</div>
+
+{# ── Students ── #}
+<div class="detail-card">
+    <h3>🎓 Students ({{ section.students.count }})</h3>
+    {% for student in section.students.all %}
+    <div class="student-row">
+        <span>{{ student.username }}{% if student.full_name %} — {{ student.full_name }}{% endif %}</span>
+        <form method="post" action="{% url 'dashboard:remove_student_from_section' student.username %}"
+            style="display:inline;">{% csrf_token %}<button type="submit" class="btn-sm btn-danger-sm"
+                style="padding:3px 8px;">✕</button></form>
+    </div>
+    {% empty %}
+    <p style="color:#475569;font-size:12px;margin:4px 0;">No students yet.</p>
+    {% endfor %}
+
+    <form method="post" action="{% url 'dashboard:add_student_to_section' section.id %}" class="add-form"
+        style="margin-top:14px;">
+        {% csrf_token %}
+        <input name="username" placeholder="Add student by Reg No.">
+        <button type="submit" class="btn-sm btn-green-sm">+ Add</button>
+    </form>
+</div>
+
+{# ── Delete ── #}
+{% if not section.students.exists and not section.cr and not section.cr2 %}
+<form method="post" action="{% url 'dashboard:delete_class_section' section.id %}">
+    {% csrf_token %}
+    <button type="submit" class="btn-sm btn-danger-sm" style="width:100%;padding:10px;"
+        onclick="return confirm('Delete {{ section.class_no }}? This cannot be undone.')">🗑 Delete this Empty
+        Section</button>
+</form>
+{% endif %}
+
+<script>
+    function submitPromote(id) {
+        var form = document.getElementById('promote-form-' + id);
+        var username = document.getElementById('promote-input-' + id).value.trim();
+        if (!username) { alert('Enter a registration number.'); return; }
+        form.action = form.action.replace('__placeholder__', username);
+        form.submit();
+    }
+</script>
+{% endblock %}

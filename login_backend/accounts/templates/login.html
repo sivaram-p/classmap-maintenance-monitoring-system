@@ -1,52 +1,55 @@
 {% load static %}
 <!DOCTYPE html>
 <html>
-    <head>
-      <title>LOGIN</title>
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-       <link rel="stylesheet" href="{% static 'style.css' %}">
-       <meta name="viewport" content="device-width, initial-scale=1.0">
-    </head>
-    <body>
-      <nav>
+<head>
+    <title>LOGIN</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <nav>
         <ul>
-          <li><a class="active" href="{%url 'login' %}">LOGIN</a></li>
-          <li><a href="{%url 'signup' %}">SIGN UP</a></li>
+            <li><a class="active" href="{% url 'accounts:login' %}">LOGIN</a></li>
+            <li><a href="{% url 'accounts:signup' %}">SIGN UP</a></li>
         </ul>
-      </nav>
-      <br>
-      <div class="container">
-        <div class="card">
-          <h2>Login</h2>
-          <form method="POST" action="{% url 'login' %}" enctype="multipart/form-data">
-            {% csrf_token %}
-            <div class="input-group">
-              <label for="userid">User-ID / Email</label>
-              <input type="text" id="userid" name="userid" placeholder="Enter your user-id / email" required>
-            </div>
-            <div class="input-group">
-              <label for="password">Password</label>
-              <input type="password" id="password" name="password" placeholder="Enter your password" required>
-            </div>
-            <button type="submit">Login</button>
-            <a href="{%url 'signup'%}">new user</a>
-         </form>
+    </nav>
+    <br>
+    <div class="container">
+        <div class="card" id="form-card">
+            <h2>Login</h2>
 
+            <form method="POST" action="{% url 'accounts:login' %}" enctype="multipart/form-data">
+                
+                {% csrf_token %}
+
+                <div class="input-group">
+                    <label for="userid">User-ID / Email</label>
+                    <input type="text" id="userid" name="username" placeholder="Enter your user-id / email" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+
+                <!-- Loading indicator (shows during submit) -->
+                <div class="loading-spinner hidden">Logging in...</div>
+
+                <button type="submit">Login</button>
+                <a href="{% url 'accounts:signup' %}">new user</a>
+            </form>
         </div>
-       </div>
+    </div>
 
-        <div id="messageModal" class="modal-overlay">
+    <!-- Your modal remains 100% unchanged -->
+    <div id="messageModal" class="modal-overlay">
         <div class="modal-box">
             <div id="modalMessage" class="modal-message"></div>
             <button class="modal-close-btn" onclick="closeModal()">Close</button>
         </div>
     </div>
 
-    </body>
-</html>
-
-
-<!---pop up script -->
+    <!-- pop up script (unchanged) -->
     <script>
         function showModal(msg) {
             const modal = document.getElementById('messageModal');
@@ -55,32 +58,46 @@
             modal.style.display = 'flex';
             setTimeout(() => { modal.classList.add('show'); }, 10);
         }
-
         function closeModal() {
             const modal = document.getElementById('messageModal');
             modal.classList.remove('show');
             setTimeout(() => { modal.style.display = 'none'; }, 300);
         }
-        
         window.onclick = function(event) {
             const modal = document.getElementById('messageModal');
             if (event.target == modal) {
                 closeModal();
             }
         }
-        </script>
+    </script>
 
-<!---message or error script -->
-        {% if messages %}
-        <script>
-            document.addEventListener("DOMContentLoaded", function() {
-                let msgText = "";
-                {% for message in messages %}
-                    msgText += "{{ message|escapejs }}<br>";
-                {% endfor %}
-                if (msgText) showModal(msgText);
-            });
-        </script>
+    <!-- message or error script (unchanged) -->
+    {% if messages %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            let msgText = "";
+            {% for message in messages %}
+                msgText += "{{ message|escapejs }}<br>";
+            {% endfor %}
+            if (msgText) showModal(msgText);
+        });
+    </script>
     {% endif %}
-    </body>
+
+    <!-- HTMX error handling (unchanged) -->
+    <script>
+        document.body.addEventListener("htmx:responseError", function (evt) {
+            showModal("HTTP 500 - Server unavailable. Please try again after some time.");
+        });
+        document.body.addEventListener("htmx:sendError", function (evt) {
+            showModal("Unable to reach server. Check your connection and try again.");
+        });
+    </script>
+
+    <!-- Add this tiny CSS to your style.css or inline -->
+    <style>
+        .loading-spinner.hidden { display: none; }
+        .loading-spinner { color: #666; text-align: center; margin: 10px 0; font-style: italic; }
+    </style>
+</body>
 </html>

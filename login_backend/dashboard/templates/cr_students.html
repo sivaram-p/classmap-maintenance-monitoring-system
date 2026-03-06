@@ -1,0 +1,270 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Students — {{ section.class_no }}</div>
+{% endblock %}
+{% block extra_head %}
+<style>
+  /* ── wide card for this page ── */
+  .card {
+    max-width: 900px !important;
+  }
+
+  .container {
+    align-items: flex-start !important;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #64748b;
+    font-size: 13px;
+    text-decoration: none;
+    margin-bottom: 20px;
+    transition: color .2s
+  }
+
+  .back-link:hover {
+    color: #94a3b8
+  }
+
+  .add-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: center
+  }
+
+  .add-form input {
+    flex: 1;
+    min-width: 180px;
+    background: rgba(15, 23, 42, .7);
+    border: 1px solid rgba(148, 163, 184, .25);
+    border-radius: 10px;
+    color: #e2e8f0;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none
+  }
+
+  .add-form input:focus {
+    border-color: rgba(99, 102, 241, .5)
+  }
+
+  .btn-add {
+    background: #fff;
+    color: #0f172a;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .2s;
+    white-space: nowrap
+  }
+
+  .btn-add:hover {
+    background: #f1f5f9;
+    transform: scale(1.02)
+  }
+
+  .search-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px
+  }
+
+  .search-bar input {
+    flex: 1;
+    background: rgba(15, 23, 42, .7);
+    border: 1px solid rgba(148, 163, 184, .20);
+    border-radius: 10px;
+    color: #e2e8f0;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-family: inherit;
+    outline: none
+  }
+
+  .search-bar button {
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 10px;
+    color: #94a3b8;
+    padding: 8px 16px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit
+  }
+
+  .student-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px
+  }
+
+  .student-table th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #475569;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, .07)
+  }
+
+  .student-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, .05);
+    color: #cbd5e1;
+    vertical-align: middle
+  }
+
+  .student-table tr:hover td {
+    background: rgba(255, 255, 255, .03)
+  }
+
+  .dept-tag {
+    display: inline-block;
+    background: rgba(99, 102, 241, .12);
+    border: 1px solid rgba(99, 102, 241, .22);
+    border-radius: 6px;
+    padding: 1px 8px;
+    font-size: 11px;
+    color: #a5b4fc
+  }
+
+  .remove-btn {
+    background: rgba(239, 68, 68, .10);
+    border: 1px solid rgba(239, 68, 68, .22);
+    border-radius: 8px;
+    color: #f87171;
+    padding: 4px 12px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .2s
+  }
+
+  .remove-btn:hover {
+    background: rgba(239, 68, 68, .20)
+  }
+
+  .maint-section {
+    background: rgba(255, 255, 255, .03);
+    border: 1px solid rgba(255, 255, 255, .07);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px
+  }
+
+  .maint-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: #6366f1;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, .07)
+  }
+
+  .student-table-wrap {
+    overflow-x: auto;
+    width: 100%;
+  }
+
+  .student-table {
+    width: 100%;
+    min-width: 500px;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .maint-section {
+    overflow: hidden;
+  }
+</style>
+{% endblock %}
+{% block profile_details %}{% endblock %}
+{% block extra_content %}
+<a href="{% url 'dashboard:cr' %}" class="back-link">← Back to CR Dashboard</a>
+<div class="dashboard-details">
+  <h1>{{ section.class_no }} — Students</h1>
+</div>
+
+{% if assigned_classroom %}
+<div
+  style="background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.20);border-radius:10px;padding:10px 16px;margin-bottom:18px;font-size:13px;color:#4ade80;">
+  🚪 Assigned Classroom: <strong>{{ assigned_classroom.name }}</strong> — {{ assigned_classroom.floor.building.name }}
+</div>
+{% endif %}
+
+{# ── Add Student ── #}
+<div class="maint-section">
+  <div class="maint-section-title">➕ Add Student by Reg Number</div>
+  <form method="post" action="{% url 'dashboard:cr_add_student' %}" class="add-form">
+    {% csrf_token %}
+    <input name="reg_no" placeholder="Enter student Reg Number to add…" value="" required autocomplete="off">
+    <button type="submit" class="btn-add">+ Add Student</button>
+  </form>
+
+  {# ── Search ── #}
+</div>
+<div class="maint-section">
+  <form method="get" class="search-bar">
+    <input name="q" value="{{ search_q }}" placeholder="Search by reg no / name / email…">
+    <button type="submit">Search</button>
+    {% if search_q %}<a href="{% url 'dashboard:cr_students' %}"
+      style="display:inline-block;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);color:#64748b;font-size:12px;text-decoration:none;">✕
+      Clear</a>{% endif %}
+  </form>
+
+  <p style="font-size:12px;color:#475569;margin-bottom:12px;">{{ students|length }} student{{ students|length|pluralize
+    }} {% if search_q %}matching "{{ search_q }}"{% else %}enrolled{% endif %}</p>
+
+  {% if students %}
+  <table class="student-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Reg No.</th>
+        <th>Full Name</th>
+        <th>Email</th>
+        <th>Department</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+      <tr>
+        <td style="color:#475569">{{ forloop.counter }}</td>
+        <td style="font-weight:600;color:#e2e8f0">{{ s.username }}</td>
+        <td style="color:#94a3b8">{{ s.full_name|default:"—" }}</td>
+        <td style="color:#64748b;font-size:12px">{{ s.email }}</td>
+        <td>{% if s.department %}<span class="dept-tag">{{ s.department }}</span>{% else %}—{% endif %}</td>
+        <td>
+          {% if s.role != 'cr' %}
+          <form method="post" action="{% url 'dashboard:cr_remove_student' s.username %}"
+            onsubmit="return confirm('Remove {{ s.username }} from your section?');" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="remove-btn">Remove</button>
+          </form>
+          {% else %}
+          <span style="font-size:11px;color:#fbbf24">CR — demote via admin</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#475569;font-size:13px;font-style:italic;padding:20px 0;">
+    {% if search_q %}No students match "{{ search_q }}".{% else %}No students enrolled yet. Add one above.{% endif %}
+  </p>
+  {% endif %}
+  {% endblock %}

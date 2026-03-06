@@ -1,0 +1,181 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard – {{ user.username }}{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    {% block extra_head %}{% endblock %}
+    <style>
+    /* ── Compact avatar nav additions ── */
+    .nav-avatar-wrap { position:relative; }
+    .nav-avatar {
+        width:36px; height:36px; border-radius:50%; object-fit:cover;
+        border:2px solid rgba(255,255,255,.18); cursor:pointer;
+        transition:border-color .2s, transform .2s;
+        display:block;
+    }
+    .nav-avatar:hover { border-color:rgba(255,255,255,.50); transform:scale(1.07); }
+
+    /* Profile slide-down card */
+    .profile-card {
+        display:none;
+        position:absolute; top:calc(100% + 10px); right:0;
+        width:300px;
+        background:#0f172a;
+        border:1px solid rgba(255,255,255,.12);
+        border-radius:18px;
+        padding:20px;
+        z-index:9999;
+        box-shadow:0 16px 48px rgba(0,0,0,.6);
+        animation: slideIn .2s ease;
+    }
+    .profile-card.open { display:block; }
+    @keyframes slideIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+    .profile-card-avatar {
+        width:64px; height:64px; border-radius:50%; object-fit:cover;
+        border:2px solid rgba(255,255,255,.20); margin-bottom:14px; display:block;
+    }
+    .profile-card-name { font-size:15px; font-weight:700; color:#f1f5f9; margin-bottom:2px; }
+    .profile-card-role { font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:#6366f1; font-weight:700; margin-bottom:12px; }
+    .profile-card-row { font-size:12px; color:#64748b; margin-bottom:6px; display:flex; gap:6px; }
+    .profile-card-row span { color:#94a3b8; }
+    .profile-card-divider { border:none; border-top:1px solid rgba(255,255,255,.07); margin:12px 0; }
+    /* Dashboard role label */
+    .dash-role-label {
+        font-size:11px; text-transform:uppercase; letter-spacing:.08em;
+        font-weight:700; color:#6366f1; margin-bottom:4px;
+    }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a class="active" href="{% url 'dashboard:home' %}">DASHBOARD</a></li>
+        </ul>
+        <ul id="nav-right">
+            <li><h3 class="username">{{ user.get_role_display }} • {{ user.username }}</h3></li>
+            <li><a class="logout" href="{% url 'accounts:logout' %}">LOGOUT</a></li>
+            <li class="nav-avatar-wrap">
+                {% if user.profile_picture %}
+                <img src="{{ user.profile_picture.url }}" class="nav-avatar" id="navAvatar" alt="Profile" onclick="toggleProfile()">
+                {% else %}
+                <img src="https://cdn-icons-png.flaticon.com/512/747/747376.png" class="nav-avatar" id="navAvatar" alt="Profile" onclick="toggleProfile()">
+                {% endif %}
+                <div class="profile-card" id="profileCard">
+                    {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" class="profile-card-avatar" alt="Profile">
+                    {% else %}
+                    <img src="https://cdn-icons-png.flaticon.com/512/747/747376.png" class="profile-card-avatar" alt="Profile">
+                    {% endif %}
+                    <div class="profile-card-name">{{ user.full_name|default:user.username }}</div>
+                    <div class="profile-card-role">{{ user.get_role_display }}</div>
+                    <div class="profile-card-row">✉️ <span>{{ user.email }}</span></div>
+                    {% if user.department %}<div class="profile-card-row">🏛️ <span>{{ user.department }}</span></div>{% endif %}
+                    {% if user.class_section %}<div class="profile-card-row">🎓 <span>{{ user.class_section.class_no }}</span></div>{% endif %}
+                    {% if user.assigned_block %}<div class="profile-card-row">🏢 <span>{{ user.assigned_block }}</span></div>{% endif %}
+                    <hr class="profile-card-divider">
+                    <div class="profile-card-row">
+                        Email verified: <span>{{ user.is_email_verified|yesno:"✅ Yes,❌ No" }}</span>
+                    </div>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Django messages toast -->
+    {% if messages %}
+    <div id="django-toasts" style="position:fixed;top:70px;right:18px;z-index:8888;display:flex;flex-direction:column;gap:8px;max-width:380px;">
+      {% for message in messages %}
+      <div class="dj-toast dj-toast-{{ message.tags }}" style="background:#0f172a;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 16px;font-size:13px;color:#e2e8f0;box-shadow:0 8px 32px rgba(0,0,0,.5);display:flex;align-items:flex-start;gap:10px;animation:fadeInToast .25s ease;">
+        <span style="flex:1">{{ message }}</span>
+        <button onclick="this.parentElement.remove()" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:16px;line-height:1;padding:0;flex-shrink:0">&times;</button>
+      </div>
+      {% endfor %}
+    </div>
+    <style>
+    @keyframes fadeInToast{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+    .dj-toast-error,.dj-toast-warning{border-color:rgba(251,191,36,.30)!important;color:#fbbf24!important}
+    .dj-toast-success{border-color:rgba(74,222,128,.28)!important;color:#4ade80!important}
+    .dj-toast-info{border-color:rgba(99,102,241,.30)!important;color:#a5b4fc!important}
+    </style>
+    <script>
+    (function(){
+      var toasts = document.getElementById("django-toasts");
+      if(!toasts) return;
+      setTimeout(function(){
+        var items = toasts.querySelectorAll(".dj-toast");
+        items.forEach(function(t,i){
+          setTimeout(function(){
+            t.style.opacity="0"; t.style.transform="translateX(20px)";
+            t.style.transition="all .4s";
+            setTimeout(function(){t.remove();}, 400);
+          }, i*400);
+        });
+      }, 4000);
+    })();
+    </script>
+    {% endif %}
+
+    <div class="container">
+
+        <div class="card">
+            <!-- Role label -->
+            <div class="dash-role-label">
+                {% block greeting %}
+                    {% if user.role == 'maintenance' or user.is_superuser %}Maintenance Admin Dashboard
+                    {% elif user.role == 'cr' %}CR Dashboard
+                    {% else %}Student Dashboard{% endif %}
+                {% endblock %}
+            </div>
+
+            <!-- Role-specific profile details (empty by default — overridden per-dashboard) -->
+            {% block profile_details %}{% endblock %}
+
+            <!-- Role-specific content -->
+            {% block extra_content %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- Modal overlay (for action modals) -->
+    <div id="messageModal" class="modal-overlay">
+        <div class="modal-box">
+            <div id="modalMessage" class="modal-message"></div>
+            <button class="modal-close-btn" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+    function showModal(msg) {
+        const modal = document.getElementById('messageModal');
+        const msgContainer = document.getElementById('modalMessage');
+        msgContainer.innerHTML = msg;
+        modal.style.display = 'flex';
+        setTimeout(() => { modal.classList.add('show'); }, 10);
+    }
+    function closeModal() {
+        const modal = document.getElementById('messageModal');
+        modal.classList.remove('show');
+        setTimeout(() => { modal.style.display = 'none'; }, 300);
+    }
+    window.onclick = function(event) {
+        const modal = document.getElementById('messageModal');
+        if (event.target == modal) { closeModal(); }
+    }
+    // Profile card toggle
+    function toggleProfile() {
+        const card = document.getElementById('profileCard');
+        card.classList.toggle('open');
+    }
+    // Close profile card when clicking outside
+    document.addEventListener('click', function(e) {
+        const wrap = document.querySelector('.nav-avatar-wrap');
+        if (wrap && !wrap.contains(e.target)) {
+            document.getElementById('profileCard').classList.remove('open');
+        }
+    });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

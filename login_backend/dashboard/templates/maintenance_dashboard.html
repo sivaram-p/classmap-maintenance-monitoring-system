@@ -1,0 +1,621 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Maintenance Dashboard – {{ user.username }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ─────────────────────────────────────────────
+       Maintenance Dashboard — Section Cards
+    ───────────────────────────────────────────── */
+
+    /* Override the base card to be wider for dashboard */
+    .card {
+        max-width: 860px !important;
+    }
+
+    /* Each section inside the dashboard card */
+    .maint-section {
+        margin-bottom: 28px;
+        padding: 24px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 18px;
+        transition: border-color 0.2s ease;
+    }
+
+    .maint-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .maint-section:hover {
+        border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Section heading */
+    .maint-section-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    /* ─────────────────────────────────────────────
+       Quick Action Buttons — top row
+    ───────────────────────────────────────────── */
+    .action-btn-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 6px;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        padding: 10px 18px;
+        color: #cbd5e1;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        font-family: inherit;
+    }
+
+    .action-btn:hover {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.24);
+        color: #ffffff;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+        transform: translateY(-1px);
+    }
+
+    .action-btn .btn-icon {
+        font-size: 15px;
+        line-height: 1;
+    }
+
+    /* Primary version (white fill) */
+    .action-btn.primary {
+        background: #ffffff;
+        color: #0f172a;
+        border-color: transparent;
+        font-weight: 700;
+    }
+
+    .action-btn.primary:hover {
+        background: #f1f5f9;
+        box-shadow: 0 0 22px rgba(255, 255, 255, 0.25);
+        transform: scale(1.02) translateY(0);
+    }
+
+    /* Blue accent button */
+    .action-btn.accent {
+        background: rgba(59, 130, 246, 0.12);
+        color: #93c5fd;
+        border-color: rgba(59, 130, 246, 0.22);
+    }
+
+    .action-btn.accent:hover {
+        background: rgba(59, 130, 246, 0.24);
+        color: #bfdbfe;
+        border-color: rgba(59, 130, 246, 0.40);
+        box-shadow: 0 4px 16px rgba(59, 130, 246, 0.22);
+    }
+
+    /* ─────────────────────────────────────────────
+       Classroom list (My Classrooms section)
+    ───────────────────────────────────────────── */
+    .classroom-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .classroom-list li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 14px 18px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        font-size: 14px;
+        color: #e2e8f0;
+        transition: background 0.2s ease;
+    }
+
+    .classroom-list li:hover {
+        background: rgba(255, 255, 255, 0.07);
+    }
+
+    .classroom-name {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .classroom-name strong {
+        color: #f1f5f9;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .classroom-name span {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    /* ─────────────────────────────────────────────
+       Map Selector (cascading dropdowns)
+    ───────────────────────────────────────────── */
+    .map-selector-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+        margin-top: 10px;
+    }
+
+    .map-selector-grid .select-group {
+        flex: 1;
+        min-width: 160px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .map-selector-grid label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: #64748b;
+    }
+
+    .themed-select {
+        background: rgba(15, 23, 42, 0.65);
+        border: 1px solid rgba(148, 163, 184, 0.30);
+        border-radius: 12px;
+        color: #e2e8f0;
+        padding: 11px 14px;
+        font-size: 13px;
+        font-family: inherit;
+        outline: none;
+        cursor: pointer;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        appearance: none;
+        -webkit-appearance: none;
+        /* Custom dropdown arrow */
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        padding-right: 34px;
+    }
+
+    .themed-select:focus {
+        border-color: rgba(255, 255, 255, 0.35);
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+    }
+
+    .themed-select option {
+        background: #1e293b;
+        color: #e2e8f0;
+    }
+
+    /* ─────────────────────────────────────────────
+       Create Infrastructure — 3-column forms
+    ───────────────────────────────────────────── */
+    .infra-forms-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-top: 14px;
+    }
+
+    .infra-form-card {
+        flex: 1;
+        min-width: 200px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 14px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .infra-form-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #cbd5e1;
+        margin-bottom: 2px;
+    }
+
+    .themed-input {
+        width: 100%;
+        background: rgba(15, 23, 42, 0.65);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 10px;
+        color: #e2e8f0;
+        padding: 10px 12px;
+        font-size: 13px;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        box-sizing: border-box;
+    }
+
+    .themed-input::placeholder {
+        color: #475569;
+    }
+
+    .themed-input:focus {
+        border-color: rgba(255, 255, 255, 0.32);
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.04);
+    }
+
+    /* Checkbox row */
+    .check-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #94a3b8;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .check-row input[type="checkbox"] {
+        width: 15px;
+        height: 15px;
+        accent-color: #3b82f6;
+        cursor: pointer;
+    }
+
+    /* Submit button inside form cards */
+    .infra-submit-btn {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 10px;
+        color: #f1f5f9;
+        padding: 10px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s ease;
+        margin-top: 4px;
+    }
+
+    .infra-submit-btn:hover {
+        background: rgba(255, 255, 255, 0.20);
+        border-color: rgba(255, 255, 255, 0.30);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.30);
+        color: #ffffff;
+    }
+
+    /* Empty state text */
+    .empty-state {
+        font-size: 13px;
+        color: #475569;
+        padding: 14px 0;
+        font-style: italic;
+    }
+
+    /* Stat badge on Responsibilities */
+    .stat-pill {
+        display: inline-block;
+        background: rgba(59, 130, 246, 0.12);
+        border: 1px solid rgba(59, 130, 246, 0.22);
+        border-radius: 20px;
+        padding: 4px 14px;
+        font-size: 12px;
+        color: #93c5fd;
+        font-weight: 600;
+        margin-bottom: 16px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_content %}
+
+{# ── Section 1: Responsibilities ── #}
+<div class="maint-section">
+    <div class="maint-section-title">Your Responsibilities</div>
+    <span class="stat-pill">📁 {{ assigned_classrooms_count|default:"0" }} Classroom{{ assigned_classrooms_count|pluralize }} Assigned</span>
+    <div class="action-btn-grid">
+        <a href="{% url 'reports:admin_reports' %}" class="action-btn accent" style="text-decoration:none;">
+            <span class="btn-icon">📋</span> Priority Reports
+        </a>
+        <a href="{% url 'dashboard:cr_management' %}" class="action-btn accent" style="text-decoration:none;">
+            <span class="btn-icon">👥</span> Manage CRs &amp; Sections
+        </a>
+        <button class="action-btn accent" onclick="document.getElementById('transferModal').style.display='flex'">
+            <span class="btn-icon">🔄</span> Transfer Classroom
+        </button>
+    </div>
+</div>
+
+{# ── Section 2: My Classrooms ── #}
+<div class="maint-section">
+    <div class="maint-section-title">My Classrooms</div>
+    {% if my_classrooms %}
+    <ul class="classroom-list">
+        {% for classroom in my_classrooms %}
+        <li>
+            <div class="classroom-name">
+                <strong>{{ classroom.name }}</strong>
+                <span>{{ classroom.floor.building.name }} &mdash; {{ classroom.floor.number }}</span>
+            </div>
+            <a href="{% url 'infrastructure:map_editor' classroom.pk %}" class="action-btn primary">
+                <span class="btn-icon">🗺️</span> Edit Map
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-state">No classrooms assigned to you yet. Create one below and it will appear here.</p>
+    {% endif %}
+</div>
+
+{# ── Section 3: Open Map by Selector ── #}
+<div class="maint-section">
+    <div class="maint-section-title">Open Classroom Map</div>
+    <p style="font-size:13px; color:#64748b; margin-bottom:14px;">Filter by building and floor, then pick a classroom to
+        open in the map editor.</p>
+
+    <div class="map-selector-grid">
+        <div class="select-group">
+            <label for="buildingSelect">Building</label>
+            <select id="buildingSelect" class="themed-select">
+                <option value="">— all buildings —</option>
+                {% for b in my_buildings %}
+                <option value="{{ b.id }}">{{ b.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="select-group">
+            <label for="floorSelect">Floor</label>
+            <select id="floorSelect" class="themed-select">
+                <option value="">— all floors —</option>
+                {% for f in my_floors %}
+                <option value="{{ f.id }}" data-building="{{ f.building.id }}">
+                    {{ f.building.name }} – {{ f.number }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="select-group">
+            <label for="classSelect">Classroom</label>
+            <select id="classSelect" class="themed-select">
+                <option value="">— pick a classroom —</option>
+                {% for c in my_classrooms %}
+                <option value="{{ c.id }}" data-floor="{{ c.floor.id }}">
+                    {{ c.name }} ({{ c.floor.building.name }} – {{ c.floor.number }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="select-group" style="min-width:unset; flex:0;">
+            <label style="visibility:hidden; font-size:11px;">open</label>
+            <button class="action-btn primary" onclick="openSelectedClassroomMap()" style="white-space:nowrap;">
+                <span class="btn-icon">🗺️</span> Open Map
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const buildingSelect = document.getElementById('buildingSelect');
+            const floorSelect = document.getElementById('floorSelect');
+            const classSelect = document.getElementById('classSelect');
+
+            const allFloors = Array.from(floorSelect.options)
+                .filter(o => o.value)
+                .map(o => ({
+                    value: o.value,
+                    text: o.text,
+                    building: o.getAttribute('data-building')
+                }));
+
+            const allClasses = Array.from(classSelect.options)
+                .filter(o => o.value)
+                .map(o => ({
+                    value: o.value,
+                    text: o.text,
+                    floor: o.getAttribute('data-floor')
+                }));
+
+            function rebuildSelect(selectEl, placeholderText, items) {
+                selectEl.innerHTML = '';
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = placeholderText;
+                selectEl.appendChild(placeholder);
+                items.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item.value;
+                    opt.textContent = item.text;
+                    selectEl.appendChild(opt);
+                });
+            }
+
+            function filterFloors() {
+                const bId = buildingSelect.value;
+                const filtered = !bId ? allFloors : allFloors.filter(f => f.building === bId);
+                rebuildSelect(floorSelect, '— all floors —', filtered);
+                rebuildSelect(classSelect, '— pick a classroom —', []);
+            }
+
+            function filterClasses() {
+                const fId = floorSelect.value;
+                const filtered = !fId ? [] : allClasses.filter(c => c.floor === fId);
+                rebuildSelect(classSelect, '— pick a classroom —', filtered);
+            }
+
+            buildingSelect.addEventListener('change', filterFloors);
+            floorSelect.addEventListener('change', filterClasses);
+
+            window.openSelectedClassroomMap = function () {
+                const clsId = classSelect.value;
+                if (!clsId) { alert('Please select a classroom first.'); return; }
+                window.location.href = '/map/edit/' + clsId + '/';
+            };
+
+            rebuildSelect(floorSelect, '— all floors —', []);
+            rebuildSelect(classSelect, '— pick a classroom —', []);
+        })();
+    </script>
+</div>
+
+{# ── Section 4: Create Infrastructure ── #}
+<div class="maint-section">
+    <div class="maint-section-title">Create Infrastructure</div>
+    <p style="font-size:13px; color:#64748b; margin-bottom:6px;">Add new buildings, floors, or classrooms to the system.
+    </p>
+
+    <div class="infra-forms-grid">
+
+        {# — New Building — #}
+        <form method="POST" action="{% url 'infrastructure:create_building' %}" class="infra-form-card">
+            {% csrf_token %}
+            <div class="infra-form-title">🏢 New Building</div>
+            <input type="text" name="name" placeholder="Building name (e.g. Main Block)" required class="themed-input">
+            <input type="text" name="short_code" placeholder="Short code (optional, e.g. MB)" class="themed-input">
+            <input type="text" name="description" placeholder="Description (optional)" class="themed-input">
+            <button type="submit" class="infra-submit-btn">+ Create Building</button>
+        </form>
+
+        {# — New Floor — #}
+        <form method="POST" action="{% url 'infrastructure:create_floor' %}" class="infra-form-card">
+            {% csrf_token %}
+            <div class="infra-form-title">🏬 New Floor</div>
+            <select name="building_id" required class="themed-select" style="width:100%;">
+                <option value="">— choose building —</option>
+                {% for b in buildings %}
+                <option value="{{ b.id }}">{{ b.name }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="number" placeholder="Floor label (e.g. Ground, 1st, 2nd)" required
+                class="themed-input">
+            <input type="text" name="description" placeholder="Description (optional)" class="themed-input">
+            <button type="submit" class="infra-submit-btn">+ Create Floor</button>
+        </form>
+
+        {# — New Classroom — #}
+        <form method="POST" action="{% url 'infrastructure:create_classroom' %}" class="infra-form-card">
+            {% csrf_token %}
+            <div class="infra-form-title">🚪 New Classroom</div>
+            <select id="newClassFloor" name="floor_id" required class="themed-select" style="width:100%;">
+                <option value="">— choose floor —</option>
+                {% for f in floors %}
+                <option value="{{ f.id }}">{{ f.building.name }} – {{ f.number }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="name" placeholder="Classroom code (e.g. S-101, Lab-3)" required
+                class="themed-input">
+            <input type="number" name="capacity" placeholder="Seating capacity (optional)" class="themed-input">
+            <label class="check-row">
+                <input type="checkbox" name="is_exam_hall">
+                Mark as exam hall (higher report priority)
+            </label>
+            <button type="submit" class="infra-submit-btn">+ Create Classroom</button>
+        </form>
+
+    </div>
+</div>
+
+{# ── Section 5: Reports Overview ── #}
+<div class="maint-section">
+    <div class="maint-section-title">📊 Reports Overview</div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+        <div
+            style="flex:1; min-width:120px; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.20); border-radius:14px; padding:14px 18px; text-align:center;">
+            <div style="font-size:26px; font-weight:700; color:#fbbf24; line-height:1;">{{ pending_reports_count }}
+            </div>
+            <div
+                style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:0.06em; margin-top:4px;">
+                Pending Review</div>
+        </div>
+        <div
+            style="flex:1; min-width:120px; background:rgba(248,113,113,0.08); border:1px solid rgba(248,113,113,0.20); border-radius:14px; padding:14px 18px; text-align:center;">
+            <div style="font-size:26px; font-weight:700; color:#f87171; line-height:1;">{{ high_priority_count }}</div>
+            <div
+                style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:0.06em; margin-top:4px;">
+                Exam Hall Reports</div>
+        </div>
+    </div>
+
+    {% if pending_reports_count > 0 %}
+    <div
+        style="background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.22); border-radius:12px; padding:10px 16px; font-size:13px; color:#fbbf24; font-weight:600; margin-bottom:16px;">
+        ⚠️ {{ pending_reports_count }} report{{ pending_reports_count|pluralize }} waiting for your action.
+    </div>
+    {% endif %}
+
+    <div class="action-btn-grid">
+        <a href="{% url 'reports:admin_reports' %}" class="action-btn primary" style="text-decoration:none;">
+            📋 View All Reports (Priority Board)
+        </a>
+    </div>
+</div>
+
+
+{# ── Transfer Classroom Modal ── #}
+<div id="transferModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#0f172a;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:28px 32px;max-width:480px;width:90%;position:relative;">
+    <button onclick="document.getElementById('transferModal').style.display='none'" style="position:absolute;top:12px;right:16px;background:none;border:none;color:#64748b;font-size:20px;cursor:pointer;">✕</button>
+    <h2 style="font-size:16px;font-weight:700;color:#f1f5f9;margin:0 0 18px;">🔄 Transfer Classroom</h2>
+    <p style="font-size:12px;color:#64748b;margin-bottom:18px;">Reassign one of your classrooms to another maintenance admin, or clear the assignment.</p>
+    <form method="post" id="transferForm" action="" style="display:flex;flex-direction:column;gap:12px;">
+      {% csrf_token %}
+      <div>
+        <label style="font-size:11px;color:#475569;display:block;margin-bottom:5px;">Classroom</label>
+        <select id="transferClassSelect" onchange="updateTransferAction()" style="width:100%;background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.25);border-radius:10px;color:#e2e8f0;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;">
+          <option value="">— pick a classroom —</option>
+          {% for classroom in my_classrooms %}
+          <option value="{{ classroom.id }}">{{ classroom.name }} ({{ classroom.floor.building.name }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px;color:#475569;display:block;margin-bottom:5px;">Transfer To (Admin)</label>
+        <select name="new_admin_id" style="width:100%;background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.25);border-radius:10px;color:#e2e8f0;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;">
+          <option value="">— Clear assignment (unassign) —</option>
+          {% for admin in all_admins %}
+          <option value="{{ admin.id }}">{{ admin.username }}{% if admin.full_name %} ({{ admin.full_name }}){% endif %}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" style="background:#fff;color:#0f172a;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">Transfer</button>
+    </form>
+  </div>
+</div>
+<script>
+function updateTransferAction() {
+  var id = document.getElementById('transferClassSelect').value;
+  document.getElementById('transferForm').action = id ? '/reports/admin/transfer-classroom/' + id + '/' : '';
+}
+</script>
+
+{% endblock %}

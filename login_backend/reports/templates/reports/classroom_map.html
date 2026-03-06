@@ -1,0 +1,353 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{{ classroom.name }} – Report an Asset</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            height: 100dvh;
+            background: #233d4c;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 0;
+            opacity: 0.30;
+            pointer-events: none;
+        }
+
+        body::before {
+            top: -10%;
+            left: -5%;
+            background: radial-gradient(circle, #3b82f6 0%, transparent 70%);
+        }
+
+        body::after {
+            bottom: -10%;
+            right: -5%;
+            background: radial-gradient(circle, #6366f1 0%, transparent 70%);
+        }
+
+        /* Top navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-back {
+            background: rgba(148, 163, 184, 0.12);
+            border: 1px solid rgba(148, 163, 184, 0.20);
+            border-radius: 10px;
+            padding: 6px 12px;
+            color: #94a3b8;
+            font-size: 12px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .nav-back:hover {
+            background: rgba(148, 163, 184, 0.22);
+            color: #cbd5e1;
+        }
+
+        .nav-badge {
+            font-size: 12px;
+            font-weight: 600;
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 8px;
+            padding: 5px 12px;
+        }
+
+        .nav-info {
+            margin-left: auto;
+            font-size: 11px;
+            color: #64748b;
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.16);
+            border-radius: 8px;
+            padding: 4px 10px;
+        }
+
+        .btn-other {
+            background: #ffffff;
+            color: #0f172a;
+            border: none;
+            border-radius: 10px;
+            padding: 7px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-left: auto;
+            transition: all 0.2s ease;
+        }
+
+        .btn-other:hover {
+            background: #f1f5f9;
+            box-shadow: 0 0 18px rgba(255, 255, 255, 0.20);
+        }
+
+        /* Canvas area */
+        .main {
+            flex: 1;
+            padding: 52px 4px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .canvas-wrap {
+            width: 100%;
+            height: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(6px);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            touch-action: none;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 10px;
+        }
+
+        /* Legend bar at very bottom */
+        .legend {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.10);
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            margin-right: 4px;
+        }
+
+        /* Tooltip */
+        #assetTooltip {
+            position: fixed;
+            z-index: 200;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 12px;
+            color: #e2e8f0;
+            pointer-events: none;
+            display: none;
+            max-width: 220px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        @media(max-width:600px) {
+            .navbar {
+                padding: 7px 10px;
+                gap: 6px;
+            }
+
+            .main {
+                padding: 48px 2px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        <a href="{% url 'reports:select_classroom' %}" class="nav-back">← Classrooms</a>
+        <span class="nav-badge">🚪 {{ classroom.name }} — {{ classroom.floor.building.name }}</span>
+        <span class="nav-info">👆 Click an asset to report it</span>
+        <button class="btn-other" onclick="openOtherReport()">+ Report Other Issue</button>
+    </div>
+
+    <div class="main">
+        <div class="canvas-wrap" id="wrapper">
+            <canvas id="classCanvas"></canvas>
+        </div>
+    </div>
+
+    <div class="legend">
+        <span><span class="legend-dot" style="background:#93c5fd;"></span> Clickable Asset</span>
+        <span><span class="legend-dot" style="background:#f87171;border:2px solid #ef4444;"></span> Already Reported
+            (active)</span>
+        <span>Click an asset to open the report form</span>
+    </div>
+
+    <div id="assetTooltip"></div>
+
+    <script>
+        const ASSETS = {{ assets_json|safe }};
+        const SUBMIT_BASE = "{{ report_submit_base_url }}";
+        const BASE_W = 794, BASE_H = 1123;
+
+        const canvas = new fabric.Canvas('classCanvas', {
+            preserveObjectStacking: true,
+            selection: false,
+            allowTouchScrolling: false,
+        });
+        canvas.backgroundColor = '#ffffff';
+
+        fabric.Object.prototype.cornerSize = 0;
+        fabric.Object.prototype.hasControls = false;
+        fabric.Object.prototype.hasBorders = false;
+        fabric.Object.prototype.lockMovementX = true;
+        fabric.Object.prototype.lockMovementY = true;
+
+        let fitScale = 1;
+
+        function fitToScreen() {
+            const wrap = document.getElementById('wrapper');
+            const w = wrap.clientWidth, h = wrap.clientHeight;
+            fitScale = Math.max(Math.min(w / BASE_W, h / BASE_H), 0.30);
+            canvas.setDimensions({ width: BASE_W * fitScale, height: BASE_H * fitScale });
+            canvas.setZoom(fitScale);
+            canvas.renderAll();
+        }
+
+        window.addEventListener('resize', fitToScreen);
+        setTimeout(fitToScreen, 80);
+
+        // ── Color per asset type
+        const COLOR_MAP = {
+            fan: '#bfdbfe', light: '#fef08a', board: '#bbf7d0', projector: '#fed7aa',
+            clock: '#fbcfe8', switch: '#d6d3d1', door: '#c4b5a5', window: '#bae6fd',
+            ac: '#99f6e4', other: '#e9d5ff', default: '#e2e8f0'
+        };
+
+        function colorFor(type) { return COLOR_MAP[type] || COLOR_MAP.default; }
+
+        // ── Tooltip
+        const tooltip = document.getElementById('assetTooltip');
+        function showTip(x, y, html) {
+            tooltip.innerHTML = html;
+            tooltip.style.left = (x + 12) + 'px';
+            tooltip.style.top = (y + 12) + 'px';
+            tooltip.style.display = 'block';
+        }
+        function hideTip() { tooltip.style.display = 'none'; }
+
+        // ── Build canvas objects from backend asset data
+        ASSETS.forEach(asset => {
+            const isReported = asset.has_active_report;
+
+            const fillColor = isReported ? 'rgba(239,68,68,0.15)' : colorFor(asset.asset_type);
+            const strokeColor = isReported ? '#ef4444' : '#1e293b';
+            const strokeW = isReported ? 2.5 : 1.5;
+
+            const rect = new fabric.Rect({
+                width: asset.width, height: asset.height,
+                fill: fillColor, stroke: strokeColor, strokeWidth: strokeW,
+                originX: 'center', originY: 'center', rx: 4, ry: 4,
+            });
+
+            const label = new fabric.Text(asset.label, {
+                fontSize: Math.min(14, asset.width / 5),
+                fontWeight: '600', fontFamily: 'Inter, sans-serif',
+                originX: 'center', originY: 'center', fill: '#0f172a',
+            });
+
+            const group = new fabric.Group([rect, label], {
+                left: asset.position_x,
+                top: asset.position_y,
+                angle: asset.rotation || 0,
+                selectable: !isReported,
+                hoverCursor: isReported ? 'not-allowed' : 'pointer',
+                assetId: asset.id,
+                assetLabel: asset.label,
+                isReported: isReported,
+                identifier: asset.identifier,
+            });
+
+            // Tooltip on hover
+            group.on('mouseover', function (e) {
+                const pt = e.pointer;
+                if (!pt) return;
+                const msg = isReported
+                    ? `<strong>${asset.label}</strong><br><span style="color:#f87171">⚠️ Active report exists</span>`
+                    : `<strong>${asset.label}</strong><br><span style="color:#4ade80">✔ Click to report</span><br><small style="color:#64748b">${asset.identifier}</small>`;
+                showTip(pt.x * fitScale, pt.y * fitScale, msg);
+            });
+            group.on('mouseout', hideTip);
+
+            if (!isReported) {
+                group.on('mousedown', function () {
+                    window.location.href = SUBMIT_BASE + asset.id + '/';
+                });
+            }
+
+            canvas.add(group);
+        });
+
+        canvas.renderAll();
+
+        function openOtherReport() {
+            window.location.href = SUBMIT_BASE;  // no asset_id → Other type
+        }
+    </script>
+</body>
+
+</html>

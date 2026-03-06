@@ -1,0 +1,198 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}My Reports{% endblock %}
+
+{% block extra_head %}
+<style>
+    .card {
+        max-width: 860px !important;
+    }
+
+    .report-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-top: 8px;
+    }
+
+    .report-card {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 18px 20px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px 16px;
+        transition: border-color 0.2s;
+    }
+
+    .report-card:hover {
+        border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .report-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #f1f5f9;
+        margin-bottom: 4px;
+    }
+
+    .report-meta {
+        font-size: 12px;
+        color: #64748b;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .report-desc {
+        font-size: 13px;
+        color: #94a3b8;
+        margin-top: 8px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        grid-column: 1 / -1;
+    }
+
+    .status-badge {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        align-self: flex-start;
+        white-space: nowrap;
+    }
+
+    .status-pending_cr {
+        background: rgba(251, 191, 36, 0.12);
+        color: #fbbf24;
+        border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    .status-accepted {
+        background: rgba(74, 222, 128, 0.10);
+        color: #4ade80;
+        border: 1px solid rgba(74, 222, 128, 0.22);
+    }
+
+    .status-declined {
+        background: rgba(248, 113, 113, 0.10);
+        color: #f87171;
+        border: 1px solid rgba(248, 113, 113, 0.22);
+    }
+
+    .status-in_progress {
+        background: rgba(59, 130, 246, 0.12);
+        color: #60a5fa;
+        border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .status-resolved {
+        background: rgba(99, 102, 241, 0.12);
+        color: #a5b4fc;
+        border: 1px solid rgba(99, 102, 241, 0.25);
+    }
+
+    .status-rejected {
+        background: rgba(100, 116, 139, 0.12);
+        color: #94a3b8;
+        border: 1px solid rgba(100, 116, 139, 0.22);
+    }
+
+    .cr-comment-block {
+        grid-column: 1 / -1;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 12px;
+        color: #94a3b8;
+        margin-top: 6px;
+    }
+
+    .cr-comment-block strong {
+        color: #64748b;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .new-report-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #ffffff;
+        color: #0f172a;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        margin-bottom: 20px;
+        transition: all 0.2s ease;
+        font-family: inherit;
+    }
+
+    .new-report-btn:hover {
+        background: #f1f5f9;
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.20);
+    }
+
+    .empty-state {
+        font-size: 14px;
+        color: #475569;
+        font-style: italic;
+        padding: 30px 0;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block extra_content %}
+<div class="dashboard-details">
+    <h1>My Reports</h1>
+</div>
+
+<a href="{% url 'reports:select_classroom' %}" class="new-report-btn">+ Submit New Report</a>
+
+{% if reports %}
+<div class="report-list">
+    {% for report in reports %}
+    <div class="report-card">
+        <div>
+            <div class="report-title">
+                {% if report.asset %}
+                🔧 {{ report.asset.get_asset_type_display }} ({{ report.asset.identifier }})
+                {% else %}
+                ⚠️ Other Issue
+                {% endif %}
+                &mdash; {{ report.classroom.name }}
+            </div>
+            <div class="report-meta">
+                <span>📅 {{ report.created_at|date:"d M Y, g:i A" }}</span>
+                <span>🏢 {{ report.classroom.floor.building.name }}</span>
+                <span>⚡ {{ report.get_criticality_display }}</span>
+                <span>🎯 Priority: {{ report.priority_score }}</span>
+            </div>
+        </div>
+        <span class="status-badge status-{{ report.status }}">
+            {{ report.get_status_display }}
+        </span>
+        <div class="report-desc">{{ report.description|truncatechars:200 }}</div>
+        {% if report.cr_comment %}
+        <div class="cr-comment-block">
+            <strong>CR Comment:</strong><br>{{ report.cr_comment }}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="empty-state">You have not submitted any reports yet. Click the button above to report a faulty classroom
+    asset.</p>
+{% endif %}
+{% endblock %}

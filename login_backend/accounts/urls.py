@@ -1,14 +1,19 @@
-from django.contrib import admin
+# accounts/urls.py (update or add)
 from django.urls import path
-from accounts import views
+from .views import (
+    SignupView,
+    check_email,
+    login_view,
+    dashboard_view,
+    logout_view,
+)
+
+app_name = 'accounts'
 
 urlpatterns = [
-    path('',views.loginfun,name='login'),
-    path('login/',views.loginfun,name='login'),
-    path('signup/',views.signupfun,name='signup'),
-    path('logout/',views.logoutuserfun,name='logout'),
-    path('dashboard/',views.dashboardfun,name='dashboard'),
-    path('check_username/',views.check_username,name='check_username'),
-    path('check_email/',views.check_email,name='check_email'),
-    path('check_phone/',views.check_phone,name='check_phone'),
+    path('signup/', SignupView.as_view(), name='signup'),
+    path('check-email/', check_email, name='check_email'),
+    path('login/', login_view, name='login'),
+    path('dashboard/', dashboard_view, name='dashboard'),
+    path('logout/', logout_view, name='logout'),
 ]

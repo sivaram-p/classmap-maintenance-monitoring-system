@@ -1,0 +1,197 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}CR Dashboard – {{ user.username }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .card {
+        max-width: 820px !important;
+    }
+
+    .action-section {
+        margin-bottom: 24px;
+    }
+
+    .action-title {
+        font-size: 11px;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .action-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 12px;
+        padding: 11px 20px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border: none;
+        font-family: inherit;
+        white-space: nowrap;
+    }
+
+    .action-btn.primary {
+        background: #ffffff;
+        color: #0f172a;
+    }
+
+    .action-btn.primary:hover {
+        background: #f1f5f9;
+        box-shadow: 0 0 22px rgba(255, 255, 255, 0.20);
+        transform: scale(1.02);
+    }
+
+    .action-btn.glass {
+        background: rgba(255, 255, 255, 0.07);
+        color: #cbd5e1;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .action-btn.glass:hover {
+        background: rgba(255, 255, 255, 0.13);
+        color: #ffffff;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        transform: translateY(-1px);
+    }
+
+    .action-btn.disabled {
+        background: rgba(255, 255, 255, 0.04);
+        color: #475569;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        cursor: not-allowed;
+    }
+
+    /* ── Info tiles ── */
+    .info-tiles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .info-tile {
+        flex: 1;
+        min-width: 130px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 16px 18px;
+        text-align: center;
+    }
+
+    .info-tile .num {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .info-tile .lbl {
+        font-size: 11px;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-top: 4px;
+    }
+
+    .num.amber {
+        color: #fbbf24;
+    }
+
+    .num.blue {
+        color: #60a5fa;
+    }
+
+    /* ── Pending alert badge ── */
+    .pending-alert {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(251, 191, 36, 0.10);
+        border: 1px solid rgba(251, 191, 36, 0.25);
+        border-radius: 12px;
+        padding: 10px 16px;
+        font-size: 13px;
+        color: #fbbf24;
+        font-weight: 600;
+        margin-bottom: 16px;
+    }
+
+    .tip-text {
+        font-size: 12px;
+        color: #475569;
+        margin-bottom: 14px;
+        line-height: 1.6;
+    }
+</style>
+{% endblock %}
+
+{% block extra_content %}
+
+{# ── Class Info tiles ── #}
+<div class="info-tiles">
+    <div class="info-tile">
+        <div class="num blue">{{ students_count }}</div>
+        <div class="lbl">Students in Class</div>
+    </div>
+    <div class="info-tile">
+        <div class="num amber">{{ reports_to_moderate }}</div>
+        <div class="lbl">Pending Moderation</div>
+    </div>
+</div>
+
+{# ── Moderation Section ── #}
+<div class="action-section">
+    <div class="action-title">📋 Report Moderation</div>
+
+    {% if reports_to_moderate > 0 %}
+    <div class="pending-alert">
+        ⚠️ {{ reports_to_moderate }} report{{ reports_to_moderate|pluralize }} need{{ reports_to_moderate|pluralize:"s," }} your decision!
+    </div>
+    {% endif %}
+
+    <p class="tip-text">
+        Review "Other" reports from your students. You must accept or decline each one with a mandatory comment.
+        Mapped asset reports go directly to the admin — you can view them here.
+    </p>
+
+    <div class="action-btns">
+        <a href="{% url 'reports:cr_moderate' %}" class="action-btn primary">
+            ⚖️ Go to Moderation Panel
+        </a>
+    </div>
+</div>
+
+{# ── Student Management Section ── #}
+<div class="action-section">
+    <div class="action-title">👥 Class: {{ class_section }}</div>
+    <p class="tip-text">
+        Add or remove students from your class section. Only your Maintenance Admin can assign you as CR.
+    </p>
+    <div class="action-btns">
+        <a href="{% url 'dashboard:cr_students' %}" class="action-btn glass">
+            👥 View My Students ({{ students_count }})
+        </a>
+        {% if class_section %}
+        <a href="{% url 'reports:classroom_map' managed_classroom_id %}" class="action-btn glass" style="{% if not managed_classroom_id %}pointer-events:none;opacity:.5{% endif %}">
+            🗺️ My Classroom Map
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

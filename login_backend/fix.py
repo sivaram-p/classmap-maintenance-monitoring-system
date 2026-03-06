@@ -1,0 +1,11 @@
+import pathlib
+f = pathlib.Path("reports/templates/reports/admin_reports.html")
+t = f.read_text()
+t = t.replace('f_status==val', 'f_status == val')
+t = t.replace('f_criticality==val', 'f_criticality == val')
+t = t.replace('f_classroom==c.id|stringformat:"s"', 'f_classroom == c.id|stringformat:"s"')
+t = t.replace('f_building==b.id|stringformat:"s"', 'f_building == b.id|stringformat:"s"')
+t = t.replace("report.status=='in_progress'", "report.status == 'in_progress'")
+t = t.replace("report.status=='resolved'", "report.status == 'resolved'")
+t = t.replace("report.status=='rejected'", "report.status == 'rejected'")
+f.write_text(t)
