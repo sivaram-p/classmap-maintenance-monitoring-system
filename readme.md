@@ -1,6 +1,6 @@
 # Classroom Maintenance & Asset Quality Monitoring System
 ### B.Tech Mini Project — Code Appendix
-> All important code sections organized by section for project report / presentation slides.
+> All important code sections organized by sections
 
 ---
 
