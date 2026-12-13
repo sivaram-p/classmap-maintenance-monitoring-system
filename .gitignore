@@ -1,6 +1,6 @@
 # Security
 .env
-
+deleted files/
 # Python
 *.pyc
 __pycache__/
