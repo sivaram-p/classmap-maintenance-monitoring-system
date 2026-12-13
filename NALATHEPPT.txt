@@ -1,0 +1,592 @@
+Classroom Cleaning & Maintenance Monitoring System
+PROBLEM STATEMENT:
+A significant challenge to maintaining quality campus infrastructure is the slow reporting of
+classroom-related issues like broken fans, malfunctioning lights, damaged furniture, or unclean floors.
+Students frequently overlook or forget to report these problems, leading to delayed notification of the
+maintenance staff. This absence of an efficient reporting system results in unhygienic conditions,
+reduced classroom comfort, and ultimately, lower academic productivity.
+PROPOSED SOLUTION:
+This project proposes a robust, web-based Classroom Cleaning & Maintenance Monitoring System
+designed to streamline the reporting and resolution of classroom issues. The system enables
+authorized users (primarily students) to quickly log maintenance complaints, which are then centrally
+organized, categorized, and assigned priority levels for the maintenance staff.
+PROJECT OBJECTIVES:
+The goals of this project are to develop a system that:
+1. Simplifies Issue Reporting: Provide students with a clean, user-friendly interface to report
+classroom issues, including the ability to attach photos.
+2. Facilitates Staﬀ Management: Implement a module for staff and administrators to easily view,
+update, and track the status of reported issues.
+3. Automates Prioritization: Automatically assign a priority level (urgent, medium, or low) to
+incoming issues.
+4. Supports Administrative Reporting: Generate regular maintenance reports (daily and weekly)
+for administrative review.
+SCOPE:
+The system is intended for deployment in educational institutions to maintain high standards of
+classroom hygiene and infrastructure. Key features include a dedicated Student Interface (for
+reporting with photo evidence), a Staff Interface (for tracking and status updates), and Administrative
+Functions (for analytics, report generation, and managerial oversight, including task management).
+TECHNOLOGY STACK:
+➔
+➔
+➔
+➔
+Front-end: HTML, CSS (usingTailwind), JavaScript
+Back-end: Flask/Django (Python)
+Database: MySQL/SQLite
+Tools/Libraries: VS Code, Git/GitHub, Postman, JWT (optional), Flask/Django extensions
+GROUP MEMBERS
+1. SANEEP KUMAR S-(ADR23CS097)
+2. SANJAY C B-(ADR23CS099)
+3. SIV ARAM P. -(ADR23CS102) 
+JEEVAN JOY VINOD   (ADR23CS064)
+ 
+ 
+                         COLLEGE OF ENGINEERING ADOOR
+                               MANAKALA, ADOOR
+                        DEPARTMENT OF COMPUTER SCIENCE &
+                                  ENGINEERING
+
+
+                                 PROJECT ON
+                   CLASSMAP MAINTENANCE MONITORING SYSTEM
+                                   GROUP 13
+
+
+
+
+GUIDED BY
+ANJU ELSA KOSHY                                  SANEEP KUMAR S     (ADR23CS097)
+ASSISTANT PROFESSOR                              SANJAY C B         (ADR23CS099)
+COMPUTER SCIENCE DEPARTMENT
+COLLEGE OF ENGINEERING ADOOR                     SIVARAM P          (ADR23CS102)
+                                                 JEEVAN JOY VINOD   (ADR23CS064)
+CONTENTS
+ 1. INTRODUCTION
+ 2. MOTIVATION
+ 3. LITERATURE SURVEY OVERVIEW
+ 4. EXISTING SYSTEM
+ 5. PROBLEMS IDENTIFIED
+ 6. OBJECTIVES
+ 7. REQUIREMENT ANALYSIS
+ 8. MODULAR SPECIFICATION
+ 9. FLOW CHART
+ 10. FURTHER ENHANCEMENT
+ 11. SCOPE
+CONTENTS
+ 12. PROGRESS OF WORK
+ 13. ALGORITHM
+ 14. SOURCE CODE
+ 15. DATABASE
+ 16. RESULT
+ 17. GANTT CHART
+ 18. CONCLUSION
+ 19. REFERENCES
+INTRODUCTION
+ ⬛   In modern educational institutions, maintaining a high-quality learning environment is often
+     hindered by inefficient infrastructure management and disorganized reporting systems.
+ ⬛   Class Map Maintenance Monitoring System is a specialized platform designed to bridge the gap
+     between student-reported classroom issues and administrative oversight.
+ ⬛   The system utilizes a unique 2D spatial mapping engine that visually represents classrooms and
+     their infrastructure.
+ ⬛   Users can report faulty appliances directly through an interactive visual interface, improving
+     clarity and ease of reporting.
+ ⬛   Visual issue mapping helps eliminate redundant or duplicate maintenance tickets.
+ ⬛   The platform streamlines communication between students and administrators, leading to better
+     infrastructure upkeep and an improved learning environment.
+MOTIVATION
+ ⬛   Institutional     Demand:   Increasing    student   populations   requiring   reliable   classroom
+     infrastructure.
+ ⬛   Real-time Status Tracking: Need for an instant, centralized view of appliance health across all
+     blocks.
+ ⬛   Simplified Reporting: Eliminating the friction of finding physical registers or authorities.
+ ⬛   Operational Modernization: Transitioning campus facilities management from manual to
+     digital workflows.
+ ⬛   Asset Longevity: Protecting expensive college resources like projectors through timely
+     maintenance.
+LITERATURE SURVEY OVERVIEW
+SLNo   Title of the Paper / Project      Technologies Used         Observations           Limitation
+       "Research and Development of
+            University Facility                                                        System lacked a
+       Maintenance Management System                            Proves that spatial       Multi-tier
+       Based on GIS and Indoor Map"                              visualization of    Verification layer;
+           (2021) - Published in:                              damage data speeds up     officers were
+         International Journal of     PHP, JavaScript, MySQL, maintenance response      overwhelmed by
+          Electrical and Computer    GIS Engine, OpenStreetMap   times for campus        unverified or
+ 1              Engineering                     API                  officers.        duplicate reports.
+
+         A Comprehensive Survey of                               Establishes a formal    High reliance on
+           Smart Campus Resource                                     framework for      expensive hardware
+       Information Management in the                                optimized asset     sensors; no manual
+         Era of Internet of Things"                              allocation and space     software-based
+        (2025) - Published in: IEEE    Python, Web Dashboards,    management in smart   reporting path for
+ 2                 Access                  IoT, SQL Server             campuses.             students.
+
+
+        "Design and Research of Asset
+             Management System of                              Defines a six-module
+            University Laboratory                                     lifecycle        Lacks a spatial
+       Equipment Based on Data Mining                              (Warehousing,      coordinate engine;
+            and Analysis" (2022) -                                  Maintenance,    assets are managed as
+           Published in: 2022 IEEE                                Evaluation) for      rows in a list,
+         International Conference on Java, MySQL, HTML5, CSS3, institutional asset     making location
+ 3                Computing                 Spring Boot               tracking.      tracking difficult.
+         "A New Approach to 3D
+        Facilities Management in                          Validates that 2D asset 3D BIM integration is
+      Buildings Using GIS and BIM                            databases are the     computationally heavy
+    Integration" (2024) - Published     Revit, GIS,      mandatory foundation for and too complex for non-
+      in: MDPI Applied Sciences /     JavaScript API,      building operational   technical institutional
+4    Building Information Modeling         HTML5              facility tasks.              staff.
+
+      "Smart Asset Tracking and
+       Monitoring for Resource                               Demonstrates that      Relies heavily on
+     Optimization in Educational                            digitalizing asset   physical QR-tags; staff
+        Institutions" (2025) -                           registers significantly    cannot see asset
+     Published in: ResearchGate /                         reduces institutional locations without being
+       International Journal of       PHP, Bootstrap,     replacement costs over  physically present at
+5        Innovative Research          MySQL, QR Codes              time.                the site.
+
+     "Decision Support System for
+    Education Building Maintenance
+        Priority Strategy Using                            Uses a complex math   Purely a theoretical
+     Analytical Hierarchy Process                          model to prioritize    framework; lacked a
+     (AHP)" (2022) - Published in:         Python         maintenance based on functional real-time web
+    Journal of Physics: Conference    (Pandas/NumPy),    Safety, Functionality, interface for student-
+6                Series               HTML, CSS, Flask       and Aesthetics.        led reporting.
+    "Maintenance Prioritization of
+       School Buildings Based on                         Prioritizes maintenance No Redundancy Filter;
+          Integrated Cost-User                             by combining damage    multiple users report
+      Effectiveness Ratio (CUER)"     SQL Server, PHP,      severity with the     the same issue, which
+         (2025) - Published in:         Statistical        specific number of   skews the prioritization
+7           Buildings / MDPI              Modeling         affected students.         data metrics.
+EXISTING SYSTEM
+ ⬛   Classroom maintenance is handled manually through verbal or written complaints.
+
+ ⬛   Issues are reported without asset-level identification (fan, light, projector not uniquely tracked).
+
+ ⬛   Duplicate complaints occur due to lack of redundancy control.
+
+ ⬛   No prioritization for critical areas like exam halls or labs.
+
+ ⬛   No real-time tracking of complaint status for students or CRs.
+
+ ⬛   Maintenance activities lack accountability and audit logs.
+PROBLEMS IDENTIFIED
+ ⬛   Manual Maintenance Reporting Issues are reported verbally or through registers, causing delays
+     and miscommunication.
+
+ ⬛   Lack of Asset-Level Identification Classroom assets are not uniquely identified, leading to unclear
+     problem reporting.
+
+ ⬛   Duplicate Complaint Generation Same issues are reported multiple times due to absence of
+     redundancy checks.
+
+ ⬛   No Priority-Based Handling Critical areas like exam halls and laboratories are not handled on
+     priority.
+
+ ⬛   Limited System Scalability Existing methods cannot efficiently support multiple blocks and
+     floors.
+OBJECTIVES
+ ⬛   Digital Maintenance System To replace manual and verbal classroom maintenance reporting
+     with a digital platform.
+
+ ⬛   Asset-Wise Issue Tracking     To identify and report issues for individual classroom assets using
+     spatial mapping.
+
+ ⬛   ⁠Duplicate Complaint Prevention        To avoid multiple reports for the same asset through
+      redundancy control logic.
+
+ ⬛   Role-Based Access Control           To provide different access levels for Students, Class
+     Representatives, and Authorities.
+
+ ⬛   Priority-Based Maintenance To prioritize complaints based on asset type and location
+
+ ⬛   Transparency & Accountability To enable real-time tracking and maintain logs of maintenance
+
+ ⬛   Scalability To support multiple blocks, floors, and classrooms in a reusable system design.
+REQUIREMENT ANALYSIS
+ FUNCTIONAL REQUIREMENTS
+
+ ▪️ User Authentication & Roles: System shall support login and role-based access for Students,
+ CRs, and Maintenance Authorities.
+
+ ▪️ Classroom & Asset Mapping System: shall display classrooms with spatially mapped assets
+ using a 2D layout.
+
+ ▪️ Redundancy Control System: shall prevent multiple active complaints for the same asset.
+
+ ▪️ Complaint Verification: CR shall verify and approve non-mapped (“Other”) issues before
+ forwarding.
+REQUIREMENT ANALYSIS(cntd..)
+ NON-FUNCTIONAL REQUIREMENTS
+
+ ▪️Scalability: The system should support multiple buildings, floors, and classrooms without
+ performance issues.
+
+ ▪️Security: The system should enforce role-based access and protect user data.
+
+ ▪️Performance: The system should ensure quick response time for user actions and data retrieval.
+
+ ▪️Reliability: The system should operate consistently without data loss or system failure.
+MODULE SPECIFICATION
+ Maintenance Authority (Level 2 - Admin): The Maintenance Authority module provides
+ full administrative control. It enables admins to create and edit classroom floor maps, manage fixed
+ assets with spatial coordinates, view and prioritize all reported issues, allocate resources to staff, track
+ progress, resolve tickets, and generate analytics reports for efficient infrastructure maintenance.
+
+
+ Class Representative (Level 1 - CR): The Class Representative module acts as a moderation
+ layer. It allows CRs to verify and approve/reject "Other" (non-mapped) issues submitted by students,
+ add verification notes, view all class-wide reports with status updates, and receive notifications to
+ ensure only genuine issues reach the maintenance team.
+
+ Student (Level 0): The Student module offers a simple, user-friendly interface for reporting
+ classroom issues. Students can select rooms, view interactive 2D spatial maps, report problems on
+ mapped assets (fans, lights, projectors, boards) with photo uploads and criticality levels, submit non-
+ mapped issues for CR verification, and track the status of their own reports.
+FLOWCHART
+ADMIN MODULE
+ 1.Login:
+ ⬛   Prompt the Maintenance Authority (Admin) to enter their username and password.
+ ⬛   Verify the credentials against the system database.
+ ⬛   If valid, grant access to the Administrative Dashboard and all Level 2 functionalities.
+
+ 2.Map Management:
+ ⬛   Allow the admin to access the Mapping Engine.
+ ⬛   Permit adding, editing, or removing fixed assets (fans, lights, projectors, boards) with precise
+     coordinates and unique Asset IDs.
+ ⬛   Set room types (e.g., Exam Hall, Regular Classroom) for prioritization rules.
+ ⬛   Validate the map for overlaps or duplicates, then save changes to the database.
+ ⬛   Notify relevant users if map updates affect existing reports.
+ADMIN MODULE (cntd..)
+ 3.Issue management:
+ ⬛   Display all active and approved issues with filters by block, floor, room, asset ID, or criticality
+ ⬛   Show issues overlaid on the spatial map for better visualization
+ ⬛   Run the prioritization engine to auto-rank issues based on criticality level, room type (Exam Hall >
+     Regular), report age, and number of reports
+ ⬛   Allow manual priority overrides when required
+ ⬛   Enable resource allocation by assigning issues to maintenance staff or teams, setting deadlines, and
+     performing manual dispatch via email or SMS
+ ⬛   Permit monitoring and updating of issue status (In Progress, Resolved) with the addition of
+     resolution notes and photos
+ADMIN MODULE (cntd..)
+ 4.Issue Resolution & Closure:
+  ⬛   For each issue marked as In Progress, allow the admin to review progress
+  ⬛   Once fully resolved, prompt the admin to close the ticket
+  ⬛   Update asset maintenance history and logs automatically
+  ⬛   Archive the report and send notifications to the reporter (student) and Class Representative
+
+
+  5.Reporting & Analytics:
+  ⬛   Provide access to the Analytics Dashboard
+  ⬛   Display trends such as frequent issues by asset type, room, or block
+  ⬛   Show maintenance history, response times, and resolution statistics
+  ⬛   Allow export of reports in PDF or CSV format for administrative records or audits
+ADMIN MODULE
+CR(CLASS REPRESENTATIVE) MODULE
+ 1.Login
+ ⬛   Enter username/roll number and password
+ ⬛   System verifies credentials
+ ⬛   Access granted to the Class Representative Dashboard
+
+
+ 2.Verify Pending “Other” Issues
+ ⬛   View the list of “Other” issues submitted by class students
+ ⬛   Sort or filter issues by date, criticality, or room
+ ⬛   Select an issue to view details such as description, photos, and reporter information
+ ⬛   Choose to Approve (add a note if required) or Reject (provide a reason)
+ ⬛   Approved issues are forwarded to the maintenance queue and the student is notified
+ ⬛   Rejected issues are closed and the student is notified
+CR MODULE (cntd..)
+  3.View Class Reports
+  ⬛   View a summary of all reports from the class
+  ⬛   Includes mapped asset reports and approved “Other” issues
+  ⬛   Filter reports by room, asset, or status (Pending / In Progress / Resolved)
+  ⬛   Access detailed views with spatial map overlays and resolution history
+
+
+
+  4.View Notifications
+  ⬛   Check incoming updates
+  ⬛   Receive notifications for new “Other” issue submissions
+  ⬛   Receive updates on status changes or resolutions from the Maintenance Authority
+CR MODULE
+STUDENT MODULE
+ 1.Login
+ ⬛   Enter username/roll number and password
+ ⬛   System verifies credentials
+ ⬛   Access granted to Student Dashboard
+
+
+
+ 2.Select Classroom / Lab
+ ⬛   Browse or search rooms by block, floor, or number
+ ⬛   Select a room to view an interactive 2D spatial map
+ ⬛   Fixed assets (fans, lights, projectors, boards) are highlighted
+STUDENT MODULE (cntd..)
+ 3.Report Mapped Asset Issue
+ ⬛       Tap or select an asset on the map (Asset ID auto-filled)
+ ⬛       If already reported → notify “Already Reported” and display existing details
+ ⬛       If new → submit a report by:
+     ⬛    Describing the issue
+     ⬛    Uploading optional photos
+     ⬛    Selecting criticality (Low / Medium / High)
+ ⬛       Receive confirmation with a tracking ID; report is sent to the maintenance queue
+STUDENT MODULE (cntd..)
+  4.Report “Other” (Non-Mapped) Issue
+  ⬛   Describe an issue not tied to mapped assets
+  ⬛   Select room and criticality; upload optional photos
+  ⬛   Submit to the Class Representative for verification
+  ⬛   Notification shown: “Pending approval”
+
+
+
+  5.View My Reports
+  ⬛   View a list of all personal reports
+  ⬛   Filter by status (Pending, Verified, In Progress, Resolved)
+  ⬛   Access detailed view including history and admin updates
+STUDENT MODULE
+FURTHER ENHANCEMENT
+ ⬛   Mobile App Extension             Develop a mobile application for faster and on-the-go issue
+     reporting.
+
+ ⬛   QR Code–Enabled Classrooms          Use QR codes at classroom entrances for quick access to
+     asset maps.
+
+ ⬛   Advanced Analytics Module        Analyze complaint data to identify frequently failing assets.
+
+ ⬛   SLA-Based Maintenance System       Introduce time-bound resolution tracking for maintenance
+     tasks.
+
+ ⬛   Predictive Maintenance Support       Use historical data to predict potential asset failures in
+     advance.
+
+ ⬛   Integration with Campus ERP       Integrate with existing college management or ERP systems.
+SCOPE
+ ⬛   ⁠Classroom & Laboratory Coverage
+
+ ⬛   ⁠Asset-Level Maintenance Monitoring
+
+ ⬛   Supports Students, Class Representatives, and Maintenance Authorities.
+
+ ⬛   ⁠Complaint Lifecycle Management
+
+ ⬛   Spatial Visualization Support: Provides 2D spatial representation of classrooms and asset
+
+     locations.
+
+ ⬛   Multi-Block Scalability: Can be extended to multiple buildings and floors..
+
+ ⬛   ⁠Web-Based Platform: Accessible through standard web browsers without special hardware.
+PROGRESS OF WORK
+PROGRESS OF WORK
+PROGRESS OF WORK
+PROGRESS OF WORK
+ALGORITHM: STUDENT REGISTERATION
+ 1. Input reg no, email, password
+ 2. Check reg no exists
+ 3. Verify email domain
+ 4. Set role = student
+ 5. Hash password
+ 6. Store in database
+ 7. Redirect to login
+ALGORITHM: ADMIN REGISTRATION
+1. Enter admin details
+2. Input secret code
+3. Verify code
+4. Check code unused
+5. Create admin account
+6. Mark code used
+7. Redirect to login
+ALGORITHM: USER LOGIN
+ 1. Enter email and password
+ 2. Search email in database
+ 3. Compare password hash
+ 4. If invalid show error
+ 5. Create session
+ 6. Detect role
+ 7. Open dashboard
+ALGORITHM: DASHBOARD ROUTING
+ 1.Check login session
+ 2. If not login redirect
+ 3. Get user role
+ 4. If student → student dashboard
+ 5. If CR → CR dashboard
+ 6. If admin → admin dashboard
+ 7. Display dashboard
+ALGORITHM: SELECT BUILDING AND FLOOR
+ 1. Open classroom page
+ 2. Load building list
+ 3. Select building
+ 4. Retrieve floors
+ 5. Show floor dropdown
+ 6. Select floor
+ 7. Continue process
+ALGORITHM: SELECT CLASSROOM
+ 1. Read building and floor
+ 2. Fetch classrooms
+ 3. Create classroom buttons
+ 4. Highlight exam halls
+ 5. Display grid layout
+ 6. Click classroom
+ 7. Open map view
+ALGORITHM: RENDER CLASSROOM MAP
+ 1. Identify classroom
+ 2. Fetch asset list
+ 3. Load canvas
+ 4. Draw asset shapes
+ 5. Add labels
+ 6. Apply colors
+ 7. Display map
+ALGORITHM: DETECT FAULTY ASSETS
+ 1.Scan assets
+ 2. Check open reports
+ 3. Verify status
+ 4. Mark faulty asset red
+ 5. Disable clicking
+ 6. Show warning
+ 7. Allow healthy assets
+ALGORITHM: SUBMIT MAP REPORT
+ 1.Click healthy asset
+ 2. Open report form
+ 3. Fill asset ID
+ 4. Add description
+ 5. Attach photo optional
+ 6. Calculate priority
+ 7. Save report
+ALGORITHM: SUBMIT OTHER ISSUE
+ 1. Click other issue
+ 2. Open report form
+ 3. Enter description
+ 4. Assign base priority
+ 5. Validate data
+ 6. Save report
+ 7. Send to CR
+ALGORITHM: PRIORITY CALCULATION
+ 1. Start base score
+ 2. Add photo score
+ 3. Calculate report age
+ 4. Increase delay score
+ 5. Check exam hall
+ 6. Multiply score
+ 7. Store priority
+ALGORITHM: CR REPORT LIST
+ 1. Open CR dashboard
+ 2. Identify CR class
+ 3. Fetch reports
+ 4. Remove processed
+ 5. Sort newest
+ 6. Display list
+ 7. Select report
+ALGORITHM: CR DECISION
+ 1. View report details
+ 2. Choose accept/decline
+ 3. Enter comment
+ 4. Validate comment
+ 5. Update status
+ 6. Save comment
+ 7. Return to list
+ALGORITHM: MAINTENANCE DASHBOARD
+ 1. Verify admin role
+ 2. Fetch reports
+ 3. Sort by priority
+ 4. Count priority levels
+ 5. Generate charts
+ 6. Calculate asset status
+ 7. Show dashboard
+ALGORITHM: FILTER REPORTS
+ 1. Select filter options
+ 2. Filter by status
+ 3. Filter by priority
+ 4. Filter by building
+ 5. Apply search text
+ 6. Combine filters
+ 7. Display results
+ALGORITHM: ADMIN STATUS UPDATE
+ 1. Select report
+ 2. Change status
+ 3. Validate change
+ 4. Add closing note
+ 5. Update record
+ 6. Save timestamp
+ 7. Refresh dashboard
+ALGORITHM: LINK STUDENT TO CLASS
+ 1.Open student management
+ 2. Search reg number
+ 3. Check existing link
+ 4. Assign section
+ 5. Update record
+ 6. Confirm action
+ 7. Refresh list
+ALGORITHM: REMOVE STUDENT
+ 1.Show class students
+ 2. Select student
+ 3. Confirm removal
+ 4. Remove section link
+ 5. Update database
+ 6. Show confirmation
+ 7. Refresh roster
+ALGORITHM: PROMOTE TO CR
+ 1. Open CR panel
+ 2. Search student
+ 3. Check CR slot
+ 4. Change role to CR
+ 5. Assign section
+ 6. Save record
+ 7. Show confirmation
+ALGORITHM: DEMOTE CR
+ 1. Find CR user
+ 2. Verify requirement
+ 3. Change role student
+ 4. Remove CR slot
+ 5. Remove privileges
+ 6. Update database
+ 7. Confirm demotion
+SOURCE CODE
+SETTINGS.PY
+URLS.PY
+MODELS.PY
+MODELS.PY
+INFRASTRUCTURE/MODELS.PY
+INFRASTRUCTURE/MODELS.PY
+REPORT/FORMS.PY
+ACCOUNTS/VIEWS.PY
+REPORTS/VIEWS.PY
+REPORTS/VIEWS.PY
+CR_MANAGEMENT/VIEWS.PY
+CR_MANAGEMENT/VIEWS.PY
+FOLDER STRUCTURE
+FOLDER STRUCTURE
+DATABASE
+ACCOUNTS_CUSTOMUSER
+ACCOUNTS_CLASSSECTION
+ACCOUNTS_ADMINSECRETCODE
+INFRASTRUCTURE_BUILDING
+INFRASTRUCTURE_FLOOR
+INFRASTRUCTURE_CLASSROOM
+INFRASTRUCTURE_ASSET
+REPORTS_REPORT
+RESULT
+GANTT CHART
+CONCLUSION
+ The project ClassMap Maintenance Monitoring System establishes a structured digital framework for
+ monitoring and managing classroom infrastructure and maintenance activities.
+ By integrating classroom-wise asset mapping with issue reporting and tracking, the system addresses
+ long-standing problems of delayed or unresolved classroom maintenance.
+ The modular and role-based design ensures efficient coordination among students, class
+ representatives, and admin, improving accountability and response time.
+ The frontend prototype demonstrates a user-friendly, scalable, and extensible interface, forming a
+ strong foundation for backend integration and real-time workflows.
+ Overall, the project is technically feasible, practically relevant, and academically valuable, with strong
+ potential for real-world deployment.
+REFERENCES
+ ⬛   Smart Campus Grievance Management System. IJRPR, 2025.
+ ⬛   CampusCare – A Smart QR-Based Fault Reporting System for Educational Institutions. JETIR,
+     2025.
+ ⬛   COLLEGE ISSUE REPORTING SYSTEM. IRJMETS, 2024.
+ ⬛   Real-Time Smart System for Complaint Information System in Campus: Code of Conduct and
+     Infrastructure. ResearchGate, 2024.
+ ⬛   Development of a Web-based Event Reporting System in an Academic Environment. JAMIA
+     (PMC), 2005.
+ ⬛   QR Code Supported GIS Web System for University Facility Damage Report. IJEAT, 2019.
+THANK YOU
+

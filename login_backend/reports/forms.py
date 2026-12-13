@@ -103,3 +103,42 @@ class AdminStatusForm(forms.Form):
         widget=forms.Select(attrs={'class': 'themed-select'}),
         label='New Status',
     )
+
+
+class ReportEditForm(forms.ModelForm):
+    """
+    Used by students to edit their own pending report.
+    Only description, criticality and photo can be changed after submission.
+    Classroom and asset are locked once submitted.
+    """
+
+    description = forms.CharField(
+        widget=forms.Textarea(attrs={
+            'rows': 4,
+            'placeholder': 'Describe the issue clearly...',
+            'class': 'themed-input',
+        }),
+        label='Description',
+    )
+
+    criticality = forms.ChoiceField(
+        choices=ReportCriticality.choices,
+        widget=forms.Select(attrs={'class': 'themed-select'}),
+        label='How severe is this issue?',
+    )
+
+    photo = forms.ImageField(
+        required=False,
+        widget=forms.FileInput(attrs={'class': 'themed-file', 'accept': 'image/*'}),
+        label='Evidence Photo (optional)',
+        help_text='Leave blank to keep the existing photo.',
+    )
+
+    clear_photo = forms.BooleanField(
+        required=False,
+        label='Remove existing photo',
+    )
+
+    class Meta:
+        model = Report
+        fields = ['description', 'criticality', 'photo']

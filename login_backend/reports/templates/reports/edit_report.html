@@ -1,0 +1,97 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Edit Report #{{ report.id }}{% endblock %}
+
+{% block card_class %}card-width-680{% endblock %}
+
+{% block profile_details %}{% endblock %}
+
+{% block extra_content %}
+<div class="dashboard-details"><h1>Edit Report #{{ report.id }}</h1></div>
+
+{% if messages %}
+{% for msg in messages %}
+<div style="margin-bottom:14px;padding:10px 16px;border-radius:10px;font-size:13px;
+    background:{% if msg.tags == 'error' %}rgba(239,68,68,.14){% else %}rgba(74,222,128,.10){% endif %};
+    border:1px solid {% if msg.tags == 'error' %}rgba(239,68,68,.30){% else %}rgba(74,222,128,.22){% endif %};
+    color:{% if msg.tags == 'error' %}#f87171{% else %}#4ade80{% endif %};">
+    {{ msg }}
+</div>
+{% endfor %}
+{% endif %}
+
+<form method="post" enctype="multipart/form-data">
+{% csrf_token %}
+
+{# ── Locked info (read-only) ── #}
+<div class="form-section-label"><i data-lucide="map-pin" class="lucide"></i> Report Location (locked)</div>
+<div class="locked-info">
+    <div class="lock-label">Classroom</div>
+    <div>{{ report.classroom.name }} — {{ report.classroom.floor.building.name }}</div>
+</div>
+{% if report.asset %}
+<div class="locked-info" style="margin-top:8px;">
+    <div class="lock-label">Asset</div>
+    <div><i data-lucide="wrench" class="lucide"></i> {{ report.asset.get_asset_type_display }} ({{ report.asset.identifier }})</div>
+</div>
+{% endif %}
+
+{# ── Criticality ── #}
+<div class="form-section-label" style="margin-top:22px;"><i data-lucide="zap" class="lucide"></i> Severity</div>
+<div class="form-group">
+    <div class="crit-row">
+        <label class="crit-pill crit-low">
+            <input type="radio" name="criticality" value="low"
+                {% if selected_criticality == 'low' %}checked{% endif %}>
+            <div class="crit-pill-inner"><i data-lucide="arrow-down" class="lucide"></i><br>Low</div>
+        </label>
+        <label class="crit-pill crit-med">
+            <input type="radio" name="criticality" value="medium"
+                {% if selected_criticality == 'medium' %}checked{% endif %}>
+            <div class="crit-pill-inner"><i data-lucide="zap" class="lucide"></i><br>Medium</div>
+        </label>
+        <label class="crit-pill crit-high">
+            <input type="radio" name="criticality" value="high"
+                {% if selected_criticality == 'high' %}checked{% endif %}>
+            <div class="crit-pill-inner"><i data-lucide="alert-triangle" class="lucide"></i><br>High</div>
+        </label>
+    </div>
+    {% if form.criticality.errors %}<div class="error">{{ form.criticality.errors.0 }}</div>{% endif %}
+</div>
+
+{# ── Description ── #}
+<div class="form-section-label"><i data-lucide="file-text" class="lucide"></i> Description</div>
+<div class="form-group">
+    <textarea name="description" class="themed-input" rows="5"
+        placeholder="Describe the issue clearly...">{{ form.description.value }}</textarea>
+    {% if form.description.errors %}<div class="error">{{ form.description.errors.0 }}</div>{% endif %}
+</div>
+
+{# ── Photo ── #}
+<div class="form-section-label"><i data-lucide="camera" class="lucide"></i> Evidence Photo</div>
+<div class="form-group">
+    {% if report.photo %}
+    <div>
+        <div style="font-size:11px;color:#aab4c0;margin-bottom:6px;">Current photo:</div>
+        <img src="{{ report.photo.url }}" class="photo-preview" alt="Current photo">
+    </div>
+    <label class="clear-photo-row">
+        <input type="checkbox" name="clear_photo" {% if form.clear_photo.value %}checked{% endif %}>
+        Remove existing photo
+    </label>
+    <div style="font-size:11px;color:#6b7a8d;margin:8px 0 4px;">Or upload a new photo to replace it:</div>
+    {% else %}
+    <div style="font-size:11px;color:#aab4c0;margin-bottom:8px;">No photo currently attached.</div>
+    {% endif %}
+    <input type="file" name="photo" class="themed-file" accept="image/*">
+    {% if form.photo.errors %}<div class="error">{{ form.photo.errors.0 }}</div>{% endif %}
+    <div class="help">Leave blank to keep the existing photo (if any).</div>
+</div>
+
+{# ── Actions ── #}
+<div class="form-actions">
+    <button type="submit" class="btn-save"><i data-lucide="save" class="lucide"></i> Save Changes</button>
+    <a href="{% url 'reports:my_reports' %}" class="btn-cancel"><i data-lucide="x" class="lucide"></i> Cancel</a>
+</div>
+
+</form>
+{% endblock %}

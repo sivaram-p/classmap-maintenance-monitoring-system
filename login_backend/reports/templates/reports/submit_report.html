@@ -1,204 +1,7 @@
 {% extends 'base_dashboard.html' %}
 {% block title %}Submit Report{% endblock %}
-{% block extra_head %}
-<style>
-    .card {
-        max-width: 700px !important
-    }
 
-    .report-context {
-        background: rgba(59, 130, 246, .08);
-        border: 1px solid rgba(59, 130, 246, .18);
-        border-radius: 14px;
-        padding: 16px 20px;
-        margin-bottom: 24px
-    }
-
-    .ctx-row {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        font-size: 13px;
-        color: #93c5fd;
-        margin-bottom: 4px
-    }
-
-    .ctx-row:last-child {
-        margin-bottom: 0
-    }
-
-    .ctx-label {
-        color: #475569;
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: .06em;
-        font-weight: 600;
-        width: 80px;
-        flex-shrink: 0
-    }
-
-    .asset-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: rgba(74, 222, 128, .10);
-        border: 1px solid rgba(74, 222, 128, .22);
-        border-radius: 20px;
-        padding: 3px 12px;
-        font-size: 12px;
-        color: #4ade80;
-        font-weight: 600
-    }
-
-    .other-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: rgba(251, 191, 36, .10);
-        border: 1px solid rgba(251, 191, 36, .22);
-        border-radius: 20px;
-        padding: 3px 12px;
-        font-size: 12px;
-        color: #fbbf24;
-        font-weight: 600
-    }
-
-    .form-section {
-        margin-bottom: 18px
-    }
-
-    .form-label {
-        display: block;
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: .06em;
-        color: #64748b;
-        margin-bottom: 8px
-    }
-
-    .themed-input {
-        width: 100%;
-        background: rgba(15, 23, 42, .65);
-        border: 1px solid rgba(148, 163, 184, .28);
-        border-radius: 11px;
-        color: #e2e8f0;
-        padding: 11px 14px;
-        font-size: 14px;
-        font-family: inherit;
-        outline: none;
-        transition: border-color .2s, box-shadow .2s;
-        box-sizing: border-box
-    }
-
-    .themed-input::placeholder {
-        color: #475569
-    }
-
-    .themed-input:focus {
-        border-color: rgba(255, 255, 255, .35);
-        box-shadow: 0 0 0 3px rgba(255, 255, 255, .05)
-    }
-
-    .criticality-group {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin-top: 6px
-    }
-
-    .crit-label {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        background: rgba(255, 255, 255, .05);
-        border: 1px solid rgba(255, 255, 255, .10);
-        border-radius: 10px;
-        padding: 10px 16px;
-        cursor: pointer;
-        font-size: 13px;
-        color: #cbd5e1;
-        transition: all .2s ease;
-        flex: 1;
-        min-width: 100px
-    }
-
-    .crit-label input[type=radio] {
-        accent-color: #3b82f6;
-        width: 15px;
-        height: 15px
-    }
-
-    .crit-label:has(input:checked) {
-        background: rgba(255, 255, 255, .12);
-        border-color: rgba(255, 255, 255, .25);
-        color: #fff
-    }
-
-    .file-upload-area {
-        background: rgba(255, 255, 255, .03);
-        border: 1px dashed rgba(255, 255, 255, .15);
-        border-radius: 12px;
-        padding: 20px;
-        text-align: center;
-        cursor: pointer;
-        transition: border-color .2s;
-        font-size: 13px;
-        color: #475569;
-        display: block
-    }
-
-    .file-upload-area:hover {
-        border-color: rgba(255, 255, 255, .30);
-        color: #94a3b8
-    }
-
-    .submit-btn {
-        width: 100%;
-        background: #fff;
-        color: #0f172a;
-        border: none;
-        border-radius: 14px;
-        padding: 14px 20px;
-        font-size: 15px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all .2s ease;
-        margin-top: 8px;
-        font-family: inherit
-    }
-
-    .submit-btn:hover {
-        background: #f1f5f9;
-        transform: scale(1.01);
-        box-shadow: 0 0 24px rgba(255, 255, 255, .20)
-    }
-
-    .cancel-link {
-        display: block;
-        text-align: center;
-        margin-top: 12px;
-        font-size: 13px;
-        color: #475569;
-        text-decoration: none;
-        transition: color .2s
-    }
-
-    .cancel-link:hover {
-        color: #94a3b8
-    }
-
-    .errorlist {
-        margin-top: 6px
-    }
-
-    .error-msg {
-        color: #f87171;
-        font-size: 12px;
-        display: block
-    }
-</style>
-{% endblock %}
+{% block card_class %}card-width-680{% endblock %}
 
 {% block extra_content %}
 <div class="dashboard-details">
@@ -208,14 +11,16 @@
 <div class="report-context">
     <div class="ctx-row">
         <span class="ctx-label">Classroom</span>
-        <span>🚪 {{ classroom.name }} &mdash; {{ classroom.floor.building.name }}, {{ classroom.floor.number }}</span>
+        <span><i data-lucide="door-open" class="lucide"></i> {{ classroom.name }} &mdash; {{
+            classroom.floor.building.name }}, {{ classroom.floor.number }}</span>
     </div>
     <div class="ctx-row">
         <span class="ctx-label">Asset</span>
         {% if asset %}
-        <span class="asset-chip">✔ {{ asset.get_asset_type_display }} ({{ asset.identifier }})</span>
+        <span class="asset-chip"><i data-lucide="check" class="lucide"></i> {{ asset.get_asset_type_display }} ({{
+            asset.identifier }})</span>
         {% else %}
-        <span class="other-chip">⚠ Other / General Issue</span>
+        <span class="other-chip"><i data-lucide="alert-triangle" class="lucide"></i> Other / General Issue</span>
         {% endif %}
     </div>
     <div class="ctx-row">
@@ -255,7 +60,7 @@
                 {% else %}
                 <input type="radio" name="criticality" value="low">
                 {% endif %}
-                🟢 Low
+                <i data-lucide="circle" class="lucide" style="color:#4ade80;fill:#4ade80"></i> Low
             </label>
 
             <label class="crit-label">
@@ -264,7 +69,7 @@
                 {% else %}
                 <input type="radio" name="criticality" value="medium">
                 {% endif %}
-                🟡 Medium
+                <i data-lucide="circle" class="lucide" style="color:#fbbf24;fill:#fbbf24"></i> Medium
             </label>
 
             <label class="crit-label">
@@ -273,7 +78,7 @@
                 {% else %}
                 <input type="radio" name="criticality" value="high">
                 {% endif %}
-                🔴 High
+                <i data-lucide="circle" class="lucide" style="color:#f87171;fill:#f87171"></i> High
             </label>
 
         </div>
@@ -282,10 +87,11 @@
     <div class="form-section">
         <label class="form-label">
             Evidence Photo
-            <span style="color:#475569;font-weight:400;text-transform:none;">(optional — adds +1 to priority)</span>
+            <span style="color:#aab4c0;font-weight:400;text-transform:none;">(optional — adds +1 to priority)</span>
         </label>
         <label class="file-upload-area" for="id_photo">
-            📷 Click to upload a photo of the issue
+            <i data-lucide="camera" class="lucide" style="width:18px;height:18px;margin-bottom:4px;"></i><br>
+            Click to upload a photo of the issue
             <input type="file" id="id_photo" name="photo" accept="image/*" hidden>
         </label>
         <div id="photoPreview" style="margin-top:10px;display:none;">

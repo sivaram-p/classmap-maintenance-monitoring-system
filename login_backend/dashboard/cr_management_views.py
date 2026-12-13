@@ -2,6 +2,10 @@
 """
 CR Management views — Maintenance Admins only.
 Handles ClassSections with dual-CR support (CR1 + CR2) and assigned classroom.
+
+Ownership rule:
+  - Superadmin sees / can edit ALL sections.
+  - Maintenance admin sees / can only edit sections they created (created_by=request.user).
 """
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -15,6 +19,30 @@ from infrastructure.models import Classroom
 
 def _require_admin(request):
     return request.user.role == 'maintenance' or request.user.is_superuser
+
+
+def _owned_sections(request):
+    """
+    Returns a queryset of ClassSections visible to the current admin.
+    Superadmin → all sections.
+    Maintenance admin → only sections they created.
+    """
+    qs = ClassSection.objects.prefetch_related('students').select_related(
+        'cr', 'cr2', 'assigned_classroom',
+        'assigned_classroom__floor',
+        'assigned_classroom__floor__building'
+    ).order_by('class_no')
+
+    if request.user.is_superuser:
+        return qs
+    return qs.filter(created_by=request.user)
+
+
+def _can_access_section(request, section):
+    """Returns True if the current admin is allowed to access this section."""
+    if request.user.is_superuser:
+        return True
+    return section.created_by == request.user
 
 
 # ───────────────────────────── Main Panel ─────────────────────────────
@@ -34,15 +62,19 @@ def cr_management(request):
             Q(email__icontains=search_query)
         ).select_related('class_section').order_by('role', 'username')[:20]
 
-    all_sections = ClassSection.objects.prefetch_related(
-        'students'
-    ).select_related('cr', 'cr2', 'assigned_classroom',
-                     'assigned_classroom__floor',
-                     'assigned_classroom__floor__building').order_by('class_no')
+    all_sections = _owned_sections(request)
 
-    all_classrooms = Classroom.objects.select_related(
-        'floor', 'floor__building'
-    ).order_by('floor__building__name', 'floor__number', 'name')
+    # Classrooms: superadmin sees all; regular admin sees only their assigned ones
+    if request.user.is_superuser:
+        all_classrooms = Classroom.objects.select_related(
+            'floor', 'floor__building'
+        ).order_by('floor__building__name', 'floor__number', 'name')
+    else:
+        all_classrooms = Classroom.objects.filter(
+            assigned_admin=request.user
+        ).select_related(
+            'floor', 'floor__building'
+        ).order_by('floor__building__name', 'floor__number', 'name')
 
     unassigned_students = CustomUser.objects.filter(
         role=UserRole.STUDENT,
@@ -78,7 +110,7 @@ def create_class_section(request):
         messages.error(request, f"Class section '{class_no}' already exists.")
         return redirect('dashboard:cr_management')
 
-    ClassSection.objects.create(class_no=class_no)
+    ClassSection.objects.create(class_no=class_no, created_by=request.user)
     messages.success(request, f"Class section '{class_no}' created.")
     return redirect('dashboard:cr_management')
 
@@ -98,11 +130,17 @@ def promote_to_cr(request, username):
 
     if user.role != UserRole.STUDENT:
         messages.error(request, "Only students can be promoted to CR.")
+        if section_id:
+            return redirect('dashboard:cr_section_detail', section_id=section_id)
         return redirect('dashboard:cr_management')
 
     section = get_object_or_404(ClassSection, id=section_id) if section_id else None
     if not section:
         messages.error(request, "You must select a class section.")
+        return redirect('dashboard:cr_management')
+
+    if not _can_access_section(request, section):
+        messages.error(request, "You do not have permission to modify this section.")
         return redirect('dashboard:cr_management')
 
     # Promote user to CR first
@@ -111,7 +149,6 @@ def promote_to_cr(request, username):
     user.save(update_fields=['role', 'class_section'])
 
     if slot == 'cr2':
-        # Demote existing CR2 if any
         if section.cr2 and section.cr2 != user:
             old = section.cr2
             old.role = UserRole.STUDENT
@@ -119,9 +156,8 @@ def promote_to_cr(request, username):
             messages.info(request, f"Previous CR2 {old.username} demoted to Student.")
         section.cr2 = user
         section.save(update_fields=['cr2'])
-        messages.success(request, f"✅ {user.full_name or user.username} promoted as CR2 for {section.class_no}.")
+        messages.success(request, f"{user.full_name or user.username} promoted as CR2 for {section.class_no}.")
     else:
-        # Demote existing CR1 if any
         if section.cr and section.cr != user:
             old = section.cr
             old.role = UserRole.STUDENT
@@ -129,7 +165,7 @@ def promote_to_cr(request, username):
             messages.info(request, f"Previous CR1 {old.username} demoted to Student.")
         section.cr = user
         section.save(update_fields=['cr'])
-        messages.success(request, f"✅ {user.full_name or user.username} promoted as CR1 for {section.class_no}.")
+        messages.success(request, f"{user.full_name or user.username} promoted as CR1 for {section.class_no}.")
 
     return redirect('dashboard:cr_section_detail', section_id=section.id)
 
@@ -149,31 +185,38 @@ def demote_from_cr(request, username):
         messages.warning(request, f"{user.username} is not a CR.")
         return redirect('dashboard:cr_management')
 
-    # Unlink from whichever CR slot is set
+    # Capture section ID BEFORE any role/relationship changes
+    redirect_section_id = None
     try:
-        sec = user.managed_class
-        if sec:
-            sec.cr = None
-            sec.save(update_fields=['cr'])
+        sec1 = user.managed_class
+        if sec1:
+            if not _can_access_section(request, sec1):
+                messages.error(request, "You do not have permission to modify this section.")
+                return redirect('dashboard:cr_management')
+            redirect_section_id = sec1.id
+            sec1.cr = None
+            sec1.save(update_fields=['cr'])
     except Exception:
         pass
     try:
-        sec = user.managed_class_secondary
-        if sec:
-            sec.cr2 = None
-            sec.save(update_fields=['cr2'])
+        sec2 = user.managed_class_secondary
+        if sec2:
+            if not _can_access_section(request, sec2):
+                messages.error(request, "You do not have permission to modify this section.")
+                return redirect('dashboard:cr_management')
+            if redirect_section_id is None:
+                redirect_section_id = sec2.id
+            sec2.cr2 = None
+            sec2.save(update_fields=['cr2'])
     except Exception:
         pass
 
     user.role = UserRole.STUDENT
     user.save(update_fields=['role'])
-    # Redirect back to section detail if we know which section
-    try:
-        sid = user.managed_section.id if user.managed_section else None
-    except Exception:
-        sid = None
-    if sid:
-        return redirect('dashboard:cr_section_detail', section_id=sid)
+    messages.success(request, f"{user.full_name or user.username} demoted to Student.")
+
+    if redirect_section_id:
+        return redirect('dashboard:cr_section_detail', section_id=redirect_section_id)
     return redirect('dashboard:cr_management')
 
 
@@ -187,20 +230,25 @@ def add_student_to_section(request, section_id):
         return redirect('dashboard:home')
 
     section = get_object_or_404(ClassSection, id=section_id)
+
+    if not _can_access_section(request, section):
+        messages.error(request, "You do not have permission to modify this section.")
+        return redirect('dashboard:cr_management')
+
     username = request.POST.get('username', '').strip().lower()
 
     if not username:
         messages.error(request, "Please enter a registration number.")
-        return redirect('dashboard:cr_management')
+        return redirect('dashboard:cr_section_detail', section_id=section.id)
 
     user = CustomUser.objects.filter(username=username).first()
     if not user:
         messages.error(request, f"No user found: '{username}'.")
-        return redirect('dashboard:cr_management')
+        return redirect('dashboard:cr_section_detail', section_id=section.id)
 
     if user.role not in (UserRole.STUDENT, UserRole.CR):
         messages.error(request, "Only students can be added to class sections.")
-        return redirect('dashboard:cr_management')
+        return redirect('dashboard:cr_section_detail', section_id=section.id)
 
     old = user.class_section
     user.class_section = section
@@ -209,7 +257,7 @@ def add_student_to_section(request, section_id):
     if old and old != section:
         messages.info(request, f"Moved {user.username} from {old.class_no} → {section.class_no}.")
     else:
-        messages.success(request, f"✅ {user.full_name or user.username} added to {section.class_no}.")
+        messages.success(request, f"{user.full_name or user.username} added to {section.class_no}.")
     return redirect('dashboard:cr_section_detail', section_id=section.id)
 
 
@@ -227,11 +275,18 @@ def remove_student_from_section(request, username):
         messages.warning(request, f"{user.username} is not in any section.")
         return redirect('dashboard:cr_management')
 
-    old = user.class_section.class_no
+    old_section = user.class_section
+    old_section_id = old_section.id
+    old_name = old_section.class_no
+
+    if not _can_access_section(request, old_section):
+        messages.error(request, "You do not have permission to modify this section.")
+        return redirect('dashboard:cr_management')
+
     user.class_section = None
     user.save(update_fields=['class_section'])
-    messages.success(request, f"{user.full_name or user.username} removed from {old}.")
-    return redirect('dashboard:cr_management')
+    messages.success(request, f"{user.full_name or user.username} removed from {old_name}.")
+    return redirect('dashboard:cr_section_detail', section_id=old_section_id)
 
 
 # ───────────────────────────── Assign Classroom to Section ─────────────────────────────
@@ -243,6 +298,11 @@ def assign_classroom_to_section(request, section_id):
         return redirect('dashboard:home')
 
     section = get_object_or_404(ClassSection, id=section_id)
+
+    if not _can_access_section(request, section):
+        messages.error(request, "You do not have permission to modify this section.")
+        return redirect('dashboard:cr_management')
+
     classroom_id = request.POST.get('classroom_id', '').strip()
 
     if not classroom_id:
@@ -252,6 +312,11 @@ def assign_classroom_to_section(request, section_id):
         return redirect('dashboard:cr_section_detail', section_id=section_id)
 
     classroom = get_object_or_404(Classroom, id=classroom_id)
+
+    # Regular admins can only assign classrooms they own
+    if not request.user.is_superuser and classroom.assigned_admin != request.user:
+        messages.error(request, f"'{classroom.name}' is not assigned to you.")
+        return redirect('dashboard:cr_section_detail', section_id=section_id)
 
     # Enforce uniqueness: reject if already assigned to a DIFFERENT section
     conflict = ClassSection.objects.filter(
@@ -292,16 +357,29 @@ def cr_section_detail(request, section_id):
         id=section_id
     )
 
-    # All classrooms available for assignment (exclude those belonging to other sections)
+    if not _can_access_section(request, section):
+        messages.error(request, "You do not have permission to view this section.")
+        return redirect('dashboard:cr_management')
+
+    # Available classrooms: superadmin sees all unassigned; regular admin only their own
     already_taken = ClassSection.objects.filter(
         assigned_classroom__isnull=False
     ).exclude(id=section_id).values_list('assigned_classroom_id', flat=True)
 
-    available_classrooms = Classroom.objects.select_related(
-        'floor', 'floor__building'
-    ).exclude(id__in=already_taken).order_by(
-        'floor__building__name', 'floor__number', 'name'
-    )
+    if request.user.is_superuser:
+        available_classrooms = Classroom.objects.select_related(
+            'floor', 'floor__building'
+        ).exclude(id__in=already_taken).order_by(
+            'floor__building__name', 'floor__number', 'name'
+        )
+    else:
+        available_classrooms = Classroom.objects.filter(
+            assigned_admin=request.user
+        ).select_related(
+            'floor', 'floor__building'
+        ).exclude(id__in=already_taken).order_by(
+            'floor__building__name', 'floor__number', 'name'
+        )
 
     context = {
         'page_title': f'Edit Section — {section.class_no}',
@@ -321,6 +399,11 @@ def delete_class_section(request, section_id):
         return redirect('dashboard:home')
 
     section = get_object_or_404(ClassSection, id=section_id)
+
+    if not _can_access_section(request, section):
+        messages.error(request, "You do not have permission to delete this section.")
+        return redirect('dashboard:cr_management')
+
     if section.students.exists():
         messages.error(request, f"Cannot delete '{section.class_no}' — has {section.students.count()} student(s).")
         return redirect('dashboard:cr_management')

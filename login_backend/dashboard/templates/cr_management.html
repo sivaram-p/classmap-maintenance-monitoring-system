@@ -1,160 +1,6 @@
 {% extends 'base_dashboard.html' %}
 {% block title %}CR & Section Management{% endblock %}
 
-{% block extra_head %}
-<style>
-    .section-picker {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-        gap: 16px;
-        margin-top: 20px
-    }
-
-    .section-tile {
-        background: rgba(255, 255, 255, .06);
-        border: 1px solid rgba(255, 255, 255, .10);
-        border-radius: 14px;
-        padding: 18px 20px;
-        text-decoration: none;
-        display: block;
-        transition: all .2s;
-        cursor: pointer
-    }
-
-    .section-tile:hover {
-        background: rgba(255, 255, 255, .10);
-        border-color: rgba(255, 255, 255, .22);
-        transform: translateY(-2px)
-    }
-
-    .stile-name {
-        font-size: 18px;
-        font-weight: 800;
-        color: #f1f5f9;
-        margin-bottom: 8px
-    }
-
-    .stile-row {
-        font-size: 12px;
-        color: #64748b;
-        margin-bottom: 4px;
-        display: flex;
-        align-items: center;
-        gap: 6px
-    }
-
-    .stile-row .val {
-        color: #94a3b8;
-        font-weight: 500
-    }
-
-    .stile-classroom {
-        display: inline-block;
-        background: rgba(99, 102, 241, .12);
-        border: 1px solid rgba(99, 102, 241, .25);
-        border-radius: 8px;
-        padding: 2px 10px;
-        font-size: 11px;
-        color: #a5b4fc;
-        margin-top: 6px
-    }
-
-    .stile-no-classroom {
-        display: inline-block;
-        background: rgba(251, 191, 36, .08);
-        border: 1px solid rgba(251, 191, 36, .20);
-        border-radius: 8px;
-        padding: 2px 10px;
-        font-size: 11px;
-        color: #fbbf24;
-        margin-top: 6px
-    }
-
-    .cr-pip {
-        display: inline-block;
-        background: rgba(74, 222, 128, .10);
-        border: 1px solid rgba(74, 222, 128, .22);
-        border-radius: 6px;
-        padding: 1px 8px;
-        font-size: 11px;
-        color: #4ade80;
-        margin-right: 4px
-    }
-
-    .btn-sm {
-        background: rgba(255, 255, 255, .08);
-        border: 1px solid rgba(255, 255, 255, .14);
-        border-radius: 8px;
-        color: #cbd5e1;
-        padding: 5px 14px;
-        font-size: 12px;
-        cursor: pointer;
-        font-family: inherit;
-        transition: all .2s
-    }
-
-    .btn-sm:hover {
-        background: rgba(255, 255, 255, .16)
-    }
-
-    .btn-green-sm {
-        background: rgba(74, 222, 128, .10);
-        border-color: rgba(74, 222, 128, .25);
-        color: #4ade80
-    }
-
-    .search-result-card {
-        background: rgba(255, 255, 255, .05);
-        border: 1px solid rgba(255, 255, 255, .10);
-        border-radius: 12px;
-        padding: 12px 16px;
-        margin-bottom: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap
-    }
-
-    .role-badge {
-        font-size: 10px;
-        font-weight: 700;
-        text-transform: uppercase;
-        border-radius: 6px;
-        padding: 2px 8px
-    }
-
-    .role-student {
-        background: rgba(148, 163, 184, .15);
-        color: #94a3b8
-    }
-
-    .role-cr {
-        background: rgba(74, 222, 128, .12);
-        color: #4ade80
-    }
-
-    .promote-form {
-        display: flex;
-        gap: 6px;
-        flex-wrap: wrap;
-        align-items: center
-    }
-
-    .promote-form select,
-    .promote-form input {
-        background: rgba(15, 23, 42, .65);
-        border: 1px solid rgba(148, 163, 184, .28);
-        border-radius: 8px;
-        color: #e2e8f0;
-        padding: 5px 10px;
-        font-size: 11px;
-        font-family: inherit;
-        outline: none
-    }
-</style>
-{% endblock %}
-
 {% block extra_content %}
 <div class="dashboard-details">
     <h1>CR &amp; Class Section Management</h1>
@@ -175,7 +21,7 @@
     style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:20px;margin-bottom:24px;">
     <h2
         style="font-size:13px;font-weight:700;color:#94a3b8;margin:0 0 12px;text-transform:uppercase;letter-spacing:.06em;">
-        🔍 Search User</h2>
+        <i data-lucide="search" class="lucide"></i> Search User</h2>
     <form method="get" style="display:flex;gap:10px;">
         <input name="q" value="{{ search_query }}" placeholder="Reg number, name or email…"
             style="background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.28);border-radius:10px;color:#e2e8f0;padding:9px 14px;font-size:13px;font-family:inherit;outline:none;flex:1;">
@@ -190,7 +36,7 @@
                 <strong style="color:#e2e8f0;font-size:13px;">{{ u.username }}</strong>
                 {% if u.full_name %}<span style="color:#64748b;font-size:12px;"> — {{ u.full_name }}</span>{% endif %}
                 <span class="role-badge role-{{ u.role }}">{{ u.role }}</span>
-                {% if u.class_section %}<span style="color:#475569;font-size:11px;margin-left:6px;">📌 {{ u.class_section.class_no }}</span>{% endif %}
+                {% if u.class_section %}<span style="color:#475569;font-size:11px;margin-left:6px;"><i data-lucide="map-pin" class="lucide"></i> {{ u.class_section.class_no }}</span>{% endif %}
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 {% if u.role == 'student' %}
@@ -204,14 +50,13 @@
                         <option value="cr1">CR 1</option>
                         <option value="cr2">CR 2</option>
                     </select>
-                    <button type="submit" class="btn-sm btn-green-sm">⬆ Promote</button>
+                    <button type="submit" class="btn-sm btn-green-sm"><i data-lucide="arrow-up" class="lucide"></i> Promote</button>
                 </form>
                 {% endif %}
                 {% if u.role == 'cr' %}
                 <form method="post" action="{% url 'dashboard:demote_from_cr' u.username %}">
                     {% csrf_token %}
-                    <button type="submit" class="btn-sm"
-                        style="border-color:rgba(239,68,68,.3);color:#fca5a5;background:rgba(239,68,68,.10);">⬇
+                        style="border-color:rgba(239,68,68,.3);color:#fca5a5;background:rgba(239,68,68,.10);"><i data-lucide="arrow-down" class="lucide"></i>
                         Demote</button>
                 </form>
                 {% endif %}
@@ -230,7 +75,7 @@
     style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:20px;margin-bottom:24px;">
     <h2
         style="font-size:13px;font-weight:700;color:#94a3b8;margin:0 0 12px;text-transform:uppercase;letter-spacing:.06em;">
-        ➕ Create New Section</h2>
+        <i data-lucide="plus-circle" class="lucide"></i> Create New Section</h2>
     <form method="post" action="{% url 'dashboard:create_class_section' %}" style="display:flex;gap:10px;">
         {% csrf_token %}
         <input name="class_no" placeholder="e.g. CSE-A, EEE-3, 2023-IT-B…"
@@ -242,7 +87,7 @@
 {# Section Picker Grid #}
 <h2
     style="font-size:13px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">
-    📋 Select a Section to Manage</h2>
+    <i data-lucide="clipboard-list" class="lucide"></i> Select a Section to Manage</h2>
 {% if not all_sections %}
 <p style="color:#475569;font-size:13px;margin-top:8px;">No sections yet. Create one above.</p>
 {% endif %}
@@ -252,7 +97,7 @@
     <a href="{% url 'dashboard:cr_section_detail' section.id %}" class="section-tile">
         <div class="stile-name">{{ section.class_no }}</div>
         <div class="stile-row">
-            <span>👥 Students:</span><span class="val">{{ section.students.count }}</span>
+            <span><i data-lucide="users" class="lucide"></i> Students:</span><span class="val">{{ section.students.count }}</span>
         </div>
         <div class="stile-row">
             <span>CR1:</span>
@@ -263,7 +108,7 @@
             <span class="val">{% if section.cr2 %}{{ section.cr2.username }}{% else %}—{% endif %}</span>
         </div>
         {% if section.assigned_classroom %}
-        <span class="stile-classroom">🚪 {{ section.assigned_classroom.name }}</span>
+        <span class="stile-classroom"><i data-lucide="door-open" class="lucide"></i> {{ section.assigned_classroom.name }}</span>
         {% else %}
         <span class="stile-no-classroom">No classroom assigned</span>
         {% endif %}

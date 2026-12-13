@@ -11,6 +11,8 @@ urlpatterns = [
     path('submit/<int:classroom_id>/',                    views.submit_report,      name='submit_report'),
     path('submit/<int:classroom_id>/<int:asset_id>/',     views.submit_report,      name='submit_report_asset'),
     path('my-reports/',                                   views.my_reports,         name='my_reports'),
+    path('my-reports/<int:report_id>/edit/',              views.edit_report,        name='edit_report'),
+    path('my-reports/<int:report_id>/delete/',            views.delete_report,      name='delete_report'),
 
     # CR flow
     path('cr/moderate/',                                  views.cr_moderate,        name='cr_moderate'),

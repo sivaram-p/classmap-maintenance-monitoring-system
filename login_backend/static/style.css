@@ -1,0 +1,592 @@
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════ */
+:root {
+    --bg-body:       #0f172a;
+    --blob-1:        #3b82f6;
+    --blob-2:        #6366f1;
+    --surface:       rgba(255,255,255,0.06);
+    --surface-hover: rgba(255,255,255,0.12);
+    --border:        rgba(255,255,255,0.12);
+    --border-light:  rgba(255,255,255,0.08);
+    --text-primary:  #f1f5f9;
+    --text-secondary:#94a3b8;
+    --text-muted:    #64748b;
+    --accent:        #6366f1;
+    --accent-blue:   #3b82f6;
+    --success:       #4ade80;
+    --warning:       #fbbf24;
+    --danger:        #f87171;
+}
+
+/* ═══════════════════════════════════════════
+   GLOBAL RESET
+═══════════════════════════════════════════ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ═══════════════════════════════════════════
+   LUCIDE ICON DEFAULTS
+═══════════════════════════════════════════ */
+.lucide {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════
+   BODY
+═══════════════════════════════════════════ */
+body {
+    background-color: var(--bg-body);
+    min-height: 100vh;
+    position: relative;
+    color: #ffffff;
+}
+
+/* ── Background Blobs (all pages) ── */
+body::before,
+body::after {
+    content: '';
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    filter: blur(100px);
+    z-index: 0;
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+body::before {
+    top: -10%;
+    left: -5%;
+    background: radial-gradient(circle, #3b82f6 0%, transparent 70%);
+}
+
+body::after {
+    bottom: -10%;
+    right: -5%;
+    background: radial-gradient(circle, #6366f1 0%, transparent 70%);
+}
+
+/* ═══════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════ */
+nav {
+    position: sticky;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 8px;
+    padding: 12px 0;
+    margin: 0;
+    align-items: center;
+}
+
+nav ul li {
+    list-style: none;
+}
+
+nav ul li a {
+    position: relative;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    color: #c9d1d9;
+    padding: 7px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    letter-spacing: 0.06em;
+    display: inline-block;
+}
+
+nav ul li a::after {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    left: 5%;
+    height: 2px;
+    width: 0;
+    background-color: #6366f1;
+    border-radius: 2px;
+    transition: width 0.3s ease-in-out;
+}
+
+nav ul li a:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+nav ul li a:hover::after {
+    width: 90%;
+}
+
+nav ul li a.active {
+    background: rgba(99, 102, 241, 0.35);
+    color: #ffffff;
+    border-color: rgba(99, 102, 241, 0.60);
+}
+
+nav ul li a.active::after {
+    width: 90%;
+    background-color: #6366f1;
+}
+
+nav ul li a.logout:hover {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.18);
+    border-color: rgba(248, 113, 113, 0.35);
+}
+
+nav ul li a.logout::after {
+    background-color: #f87171;
+}
+nav li h3.username {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+#nav-right {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* ═══════════════════════════════════════════
+   CONTAINER
+   — login/signup: centres card vertically
+   — dashboard:    flows from top
+═══════════════════════════════════════════ */
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 32px 60px;
+    position: relative;
+    z-index: 1;
+    min-height: calc(100vh - 50px);
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+}
+
+/* ═══════════════════════════════════════════
+   CARD — frosted glass, all pages
+═══════════════════════════════════════════ */
+.card {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.8),
+        inset 0 0 15px rgba(255, 255, 255, 0.05);
+    width: 100%;
+    max-width: 480px;
+    /* login/signup width */
+    padding: 40px;
+    box-sizing: border-box;
+}
+
+/* dashboard card is wider */
+.dashboard-header~*,
+.dashboard-header {
+    max-width: 100%;
+}
+
+.card:has(.dashboard-header),
+.card:has(.dashboard-details) {
+    max-width: 1200px !important;
+    width: 100% !important;
+}
+.card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 28px;
+    text-align: center;
+}
+
+/* ═══════════════════════════════════════════
+   INPUT GROUP — login / signup
+═══════════════════════════════════════════ */
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: #e2e8f0;
+    margin-bottom: 10px;
+}
+
+.input-group input[type="text"],
+.input-group input[type="email"],
+.input-group input[type="password"] {
+    width: 100%;
+    padding: 13px 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    font-size: 15px;
+    color: #ffffff;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.input-group input[type="text"]::placeholder,
+.input-group input[type="email"]::placeholder,
+.input-group input[type="password"]::placeholder {
+    color: #b0bec5;
+}
+
+.input-group input[type="text"]:focus,
+.input-group input[type="email"]:focus,
+.input-group input[type="password"]:focus {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.05);
+}
+
+/* ═══════════════════════════════════════════
+   HTMX VALIDATION FEEDBACK
+═══════════════════════════════════════════ */
+.phone_conflict,
+.email_conflict,
+.userid_conflict,
+.password_conflict {
+    min-height: 0;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.phone_conflict:not(:empty),
+.email_conflict:not(:empty),
+.userid_conflict:not(:empty),
+.password_conflict:not(:empty) {
+    margin-top: 6px;
+}
+
+.phone_conflict .error,
+.email_conflict .error,
+.userid_conflict .error,
+.password_conflict .error {
+    color: #f87171;
+}
+
+.phone_conflict .success,
+.email_conflict .success,
+.userid_conflict .success {
+    color: #4ade80;
+}
+
+/* ═══════════════════════════════════════════
+   PROFILE PICTURE UPLOAD — signup
+═══════════════════════════════════════════ */
+.profile-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: center;
+}
+
+.profile-upload label:first-of-type {
+    font-size: 14px;
+    font-weight: 500;
+    color: #e2e8f0;
+    margin-bottom: 0;
+}
+
+.profile-upload .avatar-preview {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    background: rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0;
+}
+
+.profile-upload .avatar-preview:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 0 28px rgba(255, 255, 255, 0.15);
+}
+
+.profile-upload .avatar-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+#select-upload,
+#removebtn {
+    padding: 9px 22px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+}
+
+#select-upload {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+#select-upload:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+#removebtn {
+    background: rgba(248, 113, 113, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.3);
+}
+
+#removebtn:hover {
+    background: rgba(248, 113, 113, 0.28);
+}
+
+/* ═══════════════════════════════════════════
+   SUBMIT BUTTON — login / signup
+═══════════════════════════════════════════ */
+.card form>button[type="submit"] {
+    width: 100%;
+    background-color: #ffffff;
+    color: #000000;
+    padding: 15px 20px;
+    border: none;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    display: block;
+    text-align: center;
+    transition: all 0.2s ease;
+    margin-top: 24px;
+    margin-bottom: 18px;
+}
+
+.card form>button[type="submit"]:hover {
+    background-color: #f1f5f9;
+    transform: scale(1.01);
+    box-shadow: 0 0 24px rgba(255, 255, 255, 0.25);
+}
+
+.card form>a {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    font-size: 13px;
+    color: #c9d1d9;
+    transition: color 0.2s;
+}
+
+.card form>a:hover {
+    color: #ffffff;
+}
+
+/* ═══════════════════════════════════════════
+   DASHBOARD — header, avatar, details
+═══════════════════════════════════════════ */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dashboard-greeting {
+    font-size: 1.8em;
+    font-weight: 700;
+    color: #f1f5f9;
+}
+
+.dashboard-username {
+    color: #c9d1d9;
+    font-size: 1.1em;
+    margin-top: 6px;
+}
+
+/* dashboard avatar — standalone (not inside .profile-upload) */
+.dashboard-header .avatar-preview {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid rgba(255, 255, 255, 0.25);
+    box-shadow:
+        0 0 0 4px rgba(255, 255, 255, 0.06),
+        0 8px 32px rgba(0, 0, 0, 0.5);
+    flex-shrink: 0;
+    display: inline-block;
+}
+
+.dashboard-header .avatar-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.dashboard-details h1 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #c9d1d9;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+}
+
+.dashboard-details h2 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 10px;
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dashboard-details h3 {
+    font-size: 14px;
+    font-weight: 500;
+    color: #e2e8f0;
+    margin-bottom: 10px;
+    padding: 12px 18px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* ═══════════════════════════════════════════
+   MODAL — all pages
+═══════════════════════════════════════════ */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.modal-overlay.show {
+    display: flex;
+    opacity: 1;
+}
+
+.modal-box {
+    background: rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.8),
+        inset 0 0 15px rgba(255, 255, 255, 0.05);
+    padding: 36px 40px;
+    border-radius: 24px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    transform: scale(0.7);
+    transition: transform 0.3s ease;
+}
+
+.modal-overlay.show .modal-box {
+    transform: scale(1);
+}
+
+.modal-message {
+    font-size: 16px;
+    color: #e2e8f0;
+    margin-bottom: 28px;
+    line-height: 1.6;
+}
+
+.modal-close-btn {
+    padding: 12px 32px;
+    background-color: #ffffff;
+    color: #000000;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    display: inline-block;
+}
+
+.modal-close-btn:hover {
+    background-color: #f1f5f9;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+    transform: scale(1.02);
+}
+
+/* ═══════════════════════════════════════════
+   GLOBAL SHARED UTILITIES
+   ═══════════════════════════════════════════ */
+.loading-spinner.hidden { display: none; }
+.loading-spinner { color: #666; text-align: center; margin: 10px 0; font-style: italic; }

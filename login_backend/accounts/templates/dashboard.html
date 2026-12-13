@@ -6,6 +6,7 @@
   <title>Dashboard – {{ user.username }}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="{% static 'style.css' %}">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 </head>
 <body>
 
@@ -98,6 +99,6 @@
         });
     </script>
 {% endif %}
-
+<script>lucide.createIcons();</script>
 </body>
 </html>

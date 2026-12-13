@@ -1,4 +1,25 @@
 /* ═══════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════ */
+:root {
+    --bg-body:       #0f172a;
+    --blob-1:        #3b82f6;
+    --blob-2:        #6366f1;
+    --surface:       rgba(255,255,255,0.06);
+    --surface-hover: rgba(255,255,255,0.12);
+    --border:        rgba(255,255,255,0.12);
+    --border-light:  rgba(255,255,255,0.08);
+    --text-primary:  #f1f5f9;
+    --text-secondary:#94a3b8;
+    --text-muted:    #64748b;
+    --accent:        #6366f1;
+    --accent-blue:   #3b82f6;
+    --success:       #4ade80;
+    --warning:       #fbbf24;
+    --danger:        #f87171;
+}
+
+/* ═══════════════════════════════════════════
    GLOBAL RESET
 ═══════════════════════════════════════════ */
 * {
@@ -9,10 +30,26 @@
 }
 
 /* ═══════════════════════════════════════════
+   LUCIDE ICON DEFAULTS
+═══════════════════════════════════════════ */
+.lucide {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════
    BODY
 ═══════════════════════════════════════════ */
 body {
-    background-color: #233d4c;
+    background-color: var(--bg-body);
     min-height: 100vh;
     position: relative;
     color: #ffffff;
@@ -77,33 +114,66 @@ nav ul li {
 }
 
 nav ul li a {
+    position: relative;
     text-decoration: none;
     font-size: 12px;
     font-weight: 600;
-    color: #94a3b8;
+    color: #c9d1d9;
     padding: 7px 16px;
     border-radius: 10px;
-    transition: all 0.2s ease;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
     letter-spacing: 0.06em;
     display: inline-block;
 }
 
-nav ul li a:hover,
-nav ul li a.active {
+nav ul li a::after {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    left: 5%;
+    height: 2px;
+    width: 0;
+    background-color: #6366f1;
+    border-radius: 2px;
+    transition: width 0.3s ease-in-out;
+}
+
+nav ul li a:hover {
+    background: rgba(255, 255, 255, 0.18);
     color: #ffffff;
-    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+nav ul li a:hover::after {
+    width: 90%;
+}
+
+nav ul li a.active {
+    background: rgba(99, 102, 241, 0.35);
+    color: #ffffff;
+    border-color: rgba(99, 102, 241, 0.60);
+}
+
+nav ul li a.active::after {
+    width: 90%;
+    background-color: #6366f1;
 }
 
 nav ul li a.logout:hover {
     color: #f87171;
-    background: rgba(248, 113, 113, 0.12);
+    background: rgba(248, 113, 113, 0.18);
+    border-color: rgba(248, 113, 113, 0.35);
 }
 
+nav ul li a.logout::after {
+    background-color: #f87171;
+}
 nav li h3.username {
     margin: 0;
     font-size: 13px;
     font-weight: 600;
-    color: #cbd5e1;
+    color: #e2e8f0;
 }
 
 #nav-right {
@@ -121,12 +191,13 @@ nav li h3.username {
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding: 40px 20px 60px;
+    padding: 40px 32px 60px;
     position: relative;
     z-index: 1;
-    /* login/signup need vertical centering via min-height */
     min-height: calc(100vh - 50px);
     align-items: center;
+    width: 100%;
+    max-width: 100%;
 }
 
 /* ═══════════════════════════════════════════
@@ -142,21 +213,23 @@ nav li h3.username {
         0 25px 50px -12px rgba(0, 0, 0, 0.8),
         inset 0 0 15px rgba(255, 255, 255, 0.05);
     width: 100%;
-    max-width: 480px;       /* login/signup width */
+    max-width: 480px;
+    /* login/signup width */
     padding: 40px;
     box-sizing: border-box;
 }
 
 /* dashboard card is wider */
-.dashboard-header ~ * ,
+.dashboard-header~*,
 .dashboard-header {
     max-width: 100%;
 }
 
-.card:has(.dashboard-header) {
-    max-width: 780px;
+.card:has(.dashboard-header),
+.card:has(.dashboard-details) {
+    max-width: 1200px !important;
+    width: 100% !important;
 }
-
 .card h2 {
     font-size: 20px;
     font-weight: 700;
@@ -197,7 +270,7 @@ nav li h3.username {
 .input-group input[type="text"]::placeholder,
 .input-group input[type="email"]::placeholder,
 .input-group input[type="password"]::placeholder {
-    color: #64748b;
+    color: #b0bec5;
 }
 
 .input-group input[type="text"]:focus,
@@ -230,11 +303,15 @@ nav li h3.username {
 .phone_conflict .error,
 .email_conflict .error,
 .userid_conflict .error,
-.password_conflict .error { color: #f87171; }
+.password_conflict .error {
+    color: #f87171;
+}
 
 .phone_conflict .success,
 .email_conflict .success,
-.userid_conflict .success { color: #4ade80; }
+.userid_conflict .success {
+    color: #4ade80;
+}
 
 /* ═══════════════════════════════════════════
    PROFILE PICTURE UPLOAD — signup
@@ -304,7 +381,9 @@ nav li h3.username {
     border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-#select-upload:hover { background: rgba(255, 255, 255, 0.2); }
+#select-upload:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
 
 #removebtn {
     background: rgba(248, 113, 113, 0.15);
@@ -312,12 +391,14 @@ nav li h3.username {
     border: 1px solid rgba(248, 113, 113, 0.3);
 }
 
-#removebtn:hover { background: rgba(248, 113, 113, 0.28); }
+#removebtn:hover {
+    background: rgba(248, 113, 113, 0.28);
+}
 
 /* ═══════════════════════════════════════════
    SUBMIT BUTTON — login / signup
 ═══════════════════════════════════════════ */
-.card form > button[type="submit"] {
+.card form>button[type="submit"] {
     width: 100%;
     background-color: #ffffff;
     color: #000000;
@@ -334,22 +415,24 @@ nav li h3.username {
     margin-bottom: 18px;
 }
 
-.card form > button[type="submit"]:hover {
+.card form>button[type="submit"]:hover {
     background-color: #f1f5f9;
     transform: scale(1.01);
     box-shadow: 0 0 24px rgba(255, 255, 255, 0.25);
 }
 
-.card form > a {
+.card form>a {
     display: block;
     text-align: center;
     text-decoration: none;
     font-size: 13px;
-    color: #94a3b8;
+    color: #c9d1d9;
     transition: color 0.2s;
 }
 
-.card form > a:hover { color: #ffffff; }
+.card form>a:hover {
+    color: #ffffff;
+}
 
 /* ═══════════════════════════════════════════
    DASHBOARD — header, avatar, details
@@ -370,7 +453,7 @@ nav li h3.username {
 }
 
 .dashboard-username {
-    color: #94a3b8;
+    color: #c9d1d9;
     font-size: 1.1em;
     margin-top: 6px;
 }
@@ -399,7 +482,7 @@ nav li h3.username {
 .dashboard-details h1 {
     font-size: 13px;
     font-weight: 700;
-    color: #94a3b8;
+    color: #c9d1d9;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     margin-bottom: 16px;
@@ -422,7 +505,7 @@ nav li h3.username {
 .dashboard-details h3 {
     font-size: 14px;
     font-weight: 500;
-    color: #cbd5e1;
+    color: #e2e8f0;
     margin-bottom: 10px;
     padding: 12px 18px;
     background: rgba(255, 255, 255, 0.03);
@@ -501,3 +584,9 @@ nav li h3.username {
     box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
     transform: scale(1.02);
 }
+
+/* ═══════════════════════════════════════════
+   GLOBAL SHARED UTILITIES
+   ═══════════════════════════════════════════ */
+.loading-spinner.hidden { display: none; }
+.loading-spinner { color: #666; text-align: center; margin: 10px 0; font-style: italic; }

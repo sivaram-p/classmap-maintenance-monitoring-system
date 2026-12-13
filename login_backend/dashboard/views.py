@@ -22,6 +22,10 @@ def dashboard_redirect(request):
         return redirect('dashboard:maintenance')
 
     elif user.role == 'cr':
+        # Safety: if DB shows CR but they have no managed section (e.g. stale session
+        # after demotion was applied while user was logged in), send to student view
+        if user.managed_section is None:
+            return redirect('dashboard:student')
         return redirect('dashboard:cr')
 
     else:
@@ -67,18 +71,20 @@ def cr_dashboard(request):
         return redirect('dashboard:home')
 
     user = request.user
-
-    # managed_section covers both CR1 and CR2 slots
     managed_class = user.managed_section
 
-    # Real count of pending "Other" reports from students in CR's class
+    # Guard: role=cr but no managed section (demoted while logged in)
+    if not managed_class:
+        messages.warning(request, "You are no longer assigned as a CR. Please log in again.")
+        return redirect('dashboard:student')
+
+    # Pending count: based on CLASSROOM (matches cr_moderate routing fix)
+    assigned_classroom = managed_class.assigned_classroom
     pending_to_moderate = 0
-    if managed_class:
+    if assigned_classroom:
         try:
-            students_in_class = managed_class.students.values_list('pk', flat=True)
             pending_to_moderate = Report.objects.filter(
-                reported_by__in=students_in_class,
-                issue_type=IssueType.OTHER,
+                classroom=assigned_classroom,
                 status=ReportStatus.PENDING_CR,
             ).count()
         except Exception:
@@ -90,10 +96,10 @@ def cr_dashboard(request):
         'full_name': user.full_name,
         'email': user.email,
         'department': user.department,
-        'class_section': managed_class.class_no if managed_class else "Not assigned yet",
-        'students_count': managed_class.students.count() if managed_class else 0,
+        'class_section': managed_class.class_no,
+        'students_count': managed_class.students.count(),
         'reports_to_moderate': pending_to_moderate,
-        'managed_classroom_id': managed_class.assigned_classroom_id if managed_class else None,
+        'managed_classroom_id': managed_class.assigned_classroom_id,
     }
     return render(request, 'cr_dashboard.html', context)
 

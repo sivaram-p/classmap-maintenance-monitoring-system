@@ -1,0 +1,248 @@
+/* ═══════════════════════════════════════════
+   MAP EDITOR SPECIFIC STYLES
+   ═══════════════════════════════════════════ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ── Background with blobs matching main site ── */
+body {
+    height: 100dvh;
+    background: var(--bg-body, #0f172a);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    touch-action: none;
+    position: relative;
+}
+
+body::before,
+body::after {
+    content: '';
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    filter: blur(100px);
+    z-index: 0;
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+body::before {
+    top: -10%;
+    left: -5%;
+    background: radial-gradient(circle, #3b82f6 0%, transparent 70%);
+}
+
+body::after {
+    bottom: -10%;
+    right: -5%;
+    background: radial-gradient(circle, #6366f1 0%, transparent 70%);
+}
+
+/* ── Navbar ── */
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 8px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ── Main canvas area ── */
+.main {
+    flex: 1;
+    padding: 56px 4px 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+}
+
+.canvas {
+    width: 100%;
+    height: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(6px);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+canvas {
+    max-width: 100%;
+    max-height: 100%;
+    touch-action: none;
+    border-radius: 10px;
+}
+
+/* ── Bottom dock ── */
+.dock {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 8px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ── Base button style (glass) ── */
+button {
+    background: rgba(255, 255, 255, 0.10);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 7px 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    letter-spacing: 0.02em;
+}
+
+button:hover {
+    background: rgba(255, 255, 255, 0.20);
+    border-color: rgba(255, 255, 255, 0.30);
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+/* ── Save button (primary – white fill) ── */
+button.btn-save {
+    background: #ffffff;
+    color: #0f172a;
+    border: none;
+    font-weight: 700;
+    padding: 7px 18px;
+}
+
+button.btn-save:hover {
+    background: #f1f5f9;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.25);
+    transform: scale(1.02);
+}
+
+/* ── Danger button (delete/clear) ── */
+button.btn-danger {
+    background: rgba(248, 113, 113, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.30);
+}
+
+button.btn-danger:hover {
+    background: rgba(248, 113, 113, 0.28);
+    box-shadow: 0 4px 14px rgba(248, 113, 113, 0.25);
+    color: #fca5a5;
+}
+
+/* ── Back button (subdued) ── */
+button.btn-back {
+    background: rgba(148, 163, 184, 0.12);
+    color: #c9d1d9;
+    border: 1px solid rgba(148, 163, 184, 0.20);
+    font-size: 12px;
+    padding: 6px 12px;
+}
+
+button.btn-back:hover {
+    background: rgba(148, 163, 184, 0.22);
+    color: #e2e8f0;
+}
+
+/* ── Dock add-buttons (slightly accented) ── */
+.dock button {
+    background: rgba(59, 130, 246, 0.12);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.22);
+}
+
+.dock button:hover {
+    background: rgba(59, 130, 246, 0.25);
+    color: #bfdbfe;
+    border-color: rgba(59, 130, 246, 0.40);
+    box-shadow: 0 4px 16px rgba(59, 130, 246, 0.20);
+}
+
+/* ── Zoom display ── */
+#zoomDisplay {
+    min-width: 60px;
+    text-align: center;
+    color: #4ade80;
+    font-weight: 700;
+    font-size: 13px;
+    background: rgba(74, 222, 128, 0.08);
+    border: 1px solid rgba(74, 222, 128, 0.18);
+    border-radius: 8px;
+    padding: 6px 10px;
+}
+
+/* ── Classroom name badge in navbar ── */
+.classroom-badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: #e2e8f0;
+    letter-spacing: 0.05em;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 8px;
+    padding: 5px 12px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+    .navbar,
+    .dock {
+        padding: 7px 8px;
+        gap: 5px;
+    }
+
+    button {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .main {
+        padding: 52px 4px 62px;
+    }
+}
+
+@media (max-width: 400px) {
+    button {
+        padding: 5px 8px;
+        font-size: 11px;
+    }
+}

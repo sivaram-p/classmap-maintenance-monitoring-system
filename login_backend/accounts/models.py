@@ -219,6 +219,16 @@ class ClassSection(models.Model):
         help_text='Students in this section submit reports for this classroom. CR moderates only its reports.',
     )
 
+    created_by = models.ForeignKey(
+        'CustomUser',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_sections',
+        verbose_name='Created By',
+        help_text='Maintenance admin who created this section.',
+    )
+
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

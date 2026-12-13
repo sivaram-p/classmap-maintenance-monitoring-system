@@ -6,48 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Dashboard – {{ user.username }}{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'dashboard.css' %}">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
     {% block extra_head %}{% endblock %}
-    <style>
-    /* ── Compact avatar nav additions ── */
-    .nav-avatar-wrap { position:relative; }
-    .nav-avatar {
-        width:36px; height:36px; border-radius:50%; object-fit:cover;
-        border:2px solid rgba(255,255,255,.18); cursor:pointer;
-        transition:border-color .2s, transform .2s;
-        display:block;
-    }
-    .nav-avatar:hover { border-color:rgba(255,255,255,.50); transform:scale(1.07); }
 
-    /* Profile slide-down card */
-    .profile-card {
-        display:none;
-        position:absolute; top:calc(100% + 10px); right:0;
-        width:300px;
-        background:#0f172a;
-        border:1px solid rgba(255,255,255,.12);
-        border-radius:18px;
-        padding:20px;
-        z-index:9999;
-        box-shadow:0 16px 48px rgba(0,0,0,.6);
-        animation: slideIn .2s ease;
-    }
-    .profile-card.open { display:block; }
-    @keyframes slideIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
-    .profile-card-avatar {
-        width:64px; height:64px; border-radius:50%; object-fit:cover;
-        border:2px solid rgba(255,255,255,.20); margin-bottom:14px; display:block;
-    }
-    .profile-card-name { font-size:15px; font-weight:700; color:#f1f5f9; margin-bottom:2px; }
-    .profile-card-role { font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:#6366f1; font-weight:700; margin-bottom:12px; }
-    .profile-card-row { font-size:12px; color:#64748b; margin-bottom:6px; display:flex; gap:6px; }
-    .profile-card-row span { color:#94a3b8; }
-    .profile-card-divider { border:none; border-top:1px solid rgba(255,255,255,.07); margin:12px 0; }
-    /* Dashboard role label */
-    .dash-role-label {
-        font-size:11px; text-transform:uppercase; letter-spacing:.08em;
-        font-weight:700; color:#6366f1; margin-bottom:4px;
-    }
-    </style>
 </head>
 <body>
     <nav>
@@ -71,13 +33,13 @@
                     {% endif %}
                     <div class="profile-card-name">{{ user.full_name|default:user.username }}</div>
                     <div class="profile-card-role">{{ user.get_role_display }}</div>
-                    <div class="profile-card-row">✉️ <span>{{ user.email }}</span></div>
-                    {% if user.department %}<div class="profile-card-row">🏛️ <span>{{ user.department }}</span></div>{% endif %}
-                    {% if user.class_section %}<div class="profile-card-row">🎓 <span>{{ user.class_section.class_no }}</span></div>{% endif %}
-                    {% if user.assigned_block %}<div class="profile-card-row">🏢 <span>{{ user.assigned_block }}</span></div>{% endif %}
+                    <div class="profile-card-row"><i data-lucide="mail" class="lucide"></i> <span>{{ user.email }}</span></div>
+                    {% if user.department %}<div class="profile-card-row"><i data-lucide="landmark" class="lucide"></i> <span>{{ user.department }}</span></div>{% endif %}
+                    {% if user.class_section %}<div class="profile-card-row"><i data-lucide="graduation-cap" class="lucide"></i> <span>{{ user.class_section.class_no }}</span></div>{% endif %}
+                    {% if user.assigned_block %}<div class="profile-card-row"><i data-lucide="building" class="lucide"></i> <span>{{ user.assigned_block }}</span></div>{% endif %}
                     <hr class="profile-card-divider">
                     <div class="profile-card-row">
-                        Email verified: <span>{{ user.is_email_verified|yesno:"✅ Yes,❌ No" }}</span>
+                        Email verified: <span>{% if user.is_email_verified %}<i data-lucide="check-circle" class="lucide" style="color:#4ade80"></i> Yes{% else %}<i data-lucide="x-circle" class="lucide" style="color:#f87171"></i> No{% endif %}</span>
                     </div>
                 </div>
             </li>
@@ -94,12 +56,7 @@
       </div>
       {% endfor %}
     </div>
-    <style>
-    @keyframes fadeInToast{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
-    .dj-toast-error,.dj-toast-warning{border-color:rgba(251,191,36,.30)!important;color:#fbbf24!important}
-    .dj-toast-success{border-color:rgba(74,222,128,.28)!important;color:#4ade80!important}
-    .dj-toast-info{border-color:rgba(99,102,241,.30)!important;color:#a5b4fc!important}
-    </style>
+
     <script>
     (function(){
       var toasts = document.getElementById("django-toasts");
@@ -120,7 +77,7 @@
 
     <div class="container">
 
-        <div class="card">
+        <div class="card {% block card_class %}{% endblock %}">
             <!-- Role label -->
             <div class="dash-role-label">
                 {% block greeting %}
@@ -177,5 +134,6 @@
     });
     </script>
     {% block extra_scripts %}{% endblock %}
+    <script>lucide.createIcons();</script>
 </body>
 </html>

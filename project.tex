@@ -1,0 +1,1722 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% Fix encoding issues - ADD THIS AT THE VERY TOP
+\UseRawInputEncoding
+\usepackage[utf8]{inputenc}
+
+% ============================================
+% KTU/CEA MANDATORY FORMATTING - EXACT SPECIFICATIONS
+% ============================================
+\usepackage[left=35mm, right=35mm, top=30mm, bottom=30mm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{fancyhdr}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{xspace}
+\usepackage{ragged2e}
+\usepackage{needspace}
+
+% pgfplots version compatibility
+\pgfplotsset{compat=1.18}
+
+% Chapter-wise numbering for figures, tables, and equations
+\usepackage{chngcntr}
+\counterwithin{figure}{chapter}
+\counterwithin{table}{chapter}
+\counterwithin{equation}{chapter}
+\AtBeginDocument{\counterwithin{lstlisting}{chapter}}
+
+% Ensure justified text throughout
+\setlength{\emergencystretch}{3em}
+
+% Fix headheight and footskip per guidelines (page number 20mm from bottom)
+\setlength{\headheight}{15pt}
+\setlength{\footskip}{20mm}
+
+% ============================================
+% LISTINGS STYLE FOR SOURCE CODE
+% ============================================
+\definecolor{codebg}{RGB}{245,245,245}
+\definecolor{codeframe}{RGB}{200,200,200}
+\definecolor{codecomment}{RGB}{106,153,85}
+\definecolor{codestring}{RGB}{206,145,120}
+\definecolor{codekeyword}{RGB}{86,156,214}
+\definecolor{codefunction}{RGB}{220,220,170}
+
+\lstdefinestyle{pythonstyle}{
+    backgroundcolor=\color{codebg},
+    commentstyle=\color{codecomment}\itshape,
+    keywordstyle=\color{codekeyword}\bfseries,
+    stringstyle=\color{codestring},
+    basicstyle=\ttfamily\footnotesize\linespread{1.0}\selectfont,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=8pt,
+    numberstyle=\tiny\color{gray},
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=4,
+    frame=single,
+    rulecolor=\color{codeframe},
+    xleftmargin=15pt,
+    aboveskip=12pt,
+    belowskip=12pt,
+    language=Python
+}
+
+% ============================================
+% FORMATTING SPECIFICATIONS (Per Guidelines)
+% ============================================
+\onehalfspacing
+\setlength{\parindent}{0.5in}
+% One line space after each paragraph per CEA §2.6
+\setlength{\parskip}{1.5ex plus 0.5ex minus 0.2ex}
+
+% Equations, tables, figures set off from text with 1.5 spacing per §2.3
+\setlength{\abovedisplayskip}{12pt}
+\setlength{\belowdisplayskip}{12pt}
+\setlength{\floatsep}{12pt}
+\setlength{\textfloatsep}{12pt}
+\setlength{\intextsep}{12pt}
+
+% Caption formatting: 12 Regular, single spacing, centered per §2.7
+% Figure title below figure, Table title above table
+\captionsetup{font={normalsize,stretch=1.0},labelfont={normalfont},labelsep=space,justification=centering,singlelinecheck=false}
+
+% Heading Styles per CEA Guidelines §2.6
+% Chapter titles: 16 Bold ALL CAPS, centered
+\titleformat{\chapter}[display]
+{\normalfont\fontsize{16}{19}\bfseries\centering}
+{\chaptertitlename\ \thechapter}{16pt}{\fontsize{16}{19}\bfseries\centering}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+
+% Main headings: 14 Bold ALL CAPS, LEFT-aligned (§2.6 sample shows left-aligned)
+\titleformat{\section}
+{\needspace{4\baselineskip}\normalfont\fontsize{14}{17}\bfseries}
+{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+
+% Sub headings: 12 Bold Leading Capitals, LEFT-aligned
+\titleformat{\subsection}
+{\needspace{3\baselineskip}\normalfont\fontsize{12}{15}\bfseries}
+{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+
+% Sub-sub headings: 12 Regular Leading Capitals, numbered (i),(ii)
+\titleformat{\subsubsection}
+{\needspace{3\baselineskip}\normalfont\fontsize{12}{15}}
+{\thesubsubsection}{1em}{}
+\titlespacing*{\subsubsection}{0pt}{6pt}{3pt}
+
+% ============================================
+% HYPERREF SETUP
+% ============================================
+\hypersetup{
+	colorlinks=true,
+	linkcolor=black,
+	citecolor=blue!70!black,
+	urlcolor=blue!70!black,
+	pdftitle={Classmap Maintenance Monitoring System},
+	pdfauthor={Saneep Kumar S, Sanjay C B, Sivaram P, Jeevan Joy Vinod},
+	pdfsubject={B.Tech Project Report},
+	pdfkeywords={Classmap Maintenance, Asset Monitoring, Django, Spatial Mapping, Priority Algorithm}
+}
+
+% ============================================
+% PAGE STYLES — CEA Guidelines §2.2:
+% No matter in header/footer except page number.
+% Page number centered at bottom, 20mm from bottom end.
+% ============================================
+\fancypagestyle{maincontent}{
+	\fancyhf{}
+	\renewcommand{\headrulewidth}{0pt}
+	\renewcommand{\footrulewidth}{0pt}
+	\fancyfoot[C]{\thepage}
+}
+
+\fancypagestyle{frontmatter}{
+	\fancyhf{}
+	\renewcommand{\headrulewidth}{0pt}
+	\renewcommand{\footrulewidth}{0pt}
+	\fancyfoot[C]{\thepage}
+}
+
+% ============================================
+% DOCUMENT BEGIN
+% ============================================
+\begin{document}
+
+% --- COVER PAGE --- (CEA §2.5 sample format)
+\begin{titlepage}
+	\begin{center}
+\thispagestyle{empty}
+		% Title: 16 Bold ALL CAPS
+		{\fontsize{16}{20}\bfseries CLASSMAP MAINTENANCE MONITORING SYSTEM\par}
+		\vspace{1cm}
+
+		% PROJECT REPORT: 12 Regular ALL CAPS
+		{\fontsize{12}{15}\selectfont A PROJECT REPORT\par}
+		{\fontsize{12}{15} submitted by\par}
+		\vspace{0.8cm}
+
+		% Names: 14 Bold ALL CAPS with Reg No 12 Bold
+		{\fontsize{14}{18}\bfseries SANEEP KUMAR S} \hspace{0.3cm} {\fontsize{12}{15}\bfseries (ADR23CS097)\par}
+		\vspace{0.15cm}
+		{\fontsize{14}{18}\bfseries SANJAY C B} \hspace{0.3cm} {\fontsize{12}{15}\bfseries (ADR23CS099)\par}
+		\vspace{0.15cm}
+		{\fontsize{14}{18}\bfseries SIVARAM P} \hspace{0.3cm} {\fontsize{12}{15}\bfseries (ADR23CS102)\par}
+		\vspace{0.15cm}
+		{\fontsize{14}{18}\bfseries JEEVAN JOY VINOD} \hspace{0.3cm} {\fontsize{12}{15}\bfseries (ADR23CS064)\par}
+		{\fontsize{12}{15}\selectfont to\par}
+
+		{\fontsize{12}{15}\bfseries APJ Abdul Kalam Technological University, Kerala\par}
+		{\fontsize{12}{15}\selectfont in partial fulfilment of the requirements for the award of the Degree\par}
+        {\fontsize{12}{15}\selectfont of\par}
+		{\fontsize{12}{15}\selectfont Bachelor of Technology\par}
+		{\fontsize{12}{15}\selectfont In\par}
+		{\fontsize{12}{15}\itshape Computer Science and Engineering\par}
+		\vspace{0.8cm}
+
+		% College Emblem only — per CEA sample
+		\includegraphics[width=0.25\textwidth]{college-logo.jpg}
+
+		% Department: 14 Bold
+		{\fontsize{14}{18}\bfseries Department of Computer Science and Engineering\\[0.2cm]
+		College of Engineering, Adoor\par}
+		{\fontsize{14}{18}\selectfont APRIL 2026\par}
+	\end{center}
+\end{titlepage}
+% ============================================
+% PREFACING MATERIALS (ROMAN NUMERALS)
+% ============================================
+\pagenumbering{roman}
+\setcounter{page}{2}
+\pagestyle{frontmatter}
+
+% --- DECLARATION PAGE ---
+\chapter*{\fontsize{14}{17}\bfseries DECLARATION}
+\thispagestyle{frontmatter}
+\begin{spacing}{1.5}
+We, the undersigned, hereby declare that the project report entitled CLASSMAP MAINTENANCE MONITORING SYSTEM, submitted for partial fulfilment of the requirements for the award of the degree of Bachelor of Technology of the APJ Abdul Kalam Technological University, Kerala, is a \textit{bona fide} work done by us under the supervision of Prof. Anju Elsa Koshy.This submission represents our ideas in our own words. Where the ideas or words of others have been included, we have adequately and accurately cited and referenced the original sources. We also declare that we have adhered to the ethics of academic honesty and integrity and have not misrepresented, fabricated, or falsified any data, idea, fact, or source in our submission.We understand that any violation of the above will be a cause for disciplinary action by the Institute and/or the University and can also evoke penal action from the sources which have not been properly cited or from whom proper permission has not been obtained. This report has not previously formed the basis for the award of any degree, diploma, or similar title of any other University.
+\end{spacing}
+\vspace{0.5cm}
+\begin{flushleft}
+	{Place:} Adoor \\
+	{Date:} 
+    \end{flushleft}
+\begin{flushright}
+\begin{tabular}{l@{\hspace{1cm}}l}
+\textbf{SANEEP KUMAR S} & : \\[0.7cm]
+\textbf{SANJAY C B}     & :  \\[0.7cm]
+\textbf{SIVARAM P}      & :  \\[0.7cm]
+\textbf{JEEVAN JOY VINOD} & : \\
+\end{tabular}
+\end{flushright}
+\newpage
+
+% --- CERTIFICATE PAGE — CEA sample: DEPT 14 Bold, CERTIFICATE 14 Bold ---
+
+\begin{center}
+	{\fontsize{14}{17}\bfseries DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING\\[0.2cm]
+	COLLEGE OF ENGINEERING, ADOOR\par}
+	\vspace{0.6cm}
+	\includegraphics[width=0.2\textwidth]{college-logo.jpg}
+	\vspace{0.4cm}
+
+	{\fontsize{14}{17}\bfseries CERTIFICATE\par}
+\end{center}
+\vspace{0.5cm}
+\begin{spacing}{1.5}
+This is to certify that the report entitled \textbf{"CLASSMAP MAINTENANCE MONITORING SYSTEM"} submitted by \textbf{SANEEP KUMAR S (ADR23CS097), SANJAY C B (ADR23CS099), SIVARAM P (ADR23CS102), JEEVAN JOY VINOD (ADR23CS064)} to the APJ Abdul Kalam Technological University in partial fulfilment of the requirements for the award of the Degree of Bachelor of Technology in Computer Science and Engineering is a \textit{bona fide} record of the project work carried out by them under my guidance and supervision. This report in any form has not been submitted to any other University or Institute for any purpose.
+\end{spacing}
+\vspace{1cm}
+\noindent Countersigned by:
+
+\vspace{1cm}
+
+\noindent
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l r}
+
+\textbf{Prof. Anju Elsa Koshy} & \begin{tabular}[t]{r}
+\textbf{Prof. Shibu J}\end{tabular} \\
+Project Guide & Project Coordinator \\
+Assistant Professor, & Associate Professor,\\Department of CSE & Department of CSE\\[1cm]
+
+\textbf{Dr. Vinod P R} & \textbf{External Examiner} \\Associate Professor,&\\
+Head of the Department & \\Department of CSE &\\
+
+\end{tabular*}
+
+\newpage
+
+% --- ACKNOWLEDGEMENTS ---
+\chapter*{\fontsize{14}{17}\bfseries ACKNOWLEDGEMENTS}
+\addcontentsline{toc}{chapter}{ACKNOWLEDGEMENTS}
+\thispagestyle{frontmatter}
+
+We express our sincere thanks to our project coordinator, Prof. Shibu J, and our Head of Department,Dr. Vinod P. R., for their constant encouragement and for providing the essential facilities and resources required to complete this work.We are deeply indebted to our supervisor,Prof. Anju Elsa Koshy, for invaluable guidance, patience, and insightful suggestions throughout the duration of this project. Their technical expertise and constructive critiques were instrumental in helping us navigate the challenges we encountered and in shaping the outcome of this study.
+We also wish to extend our appreciation to the faculty and staff of the Computer Science Department for their assistance and cooperation throughout the project duration. Special thanks to our classmates and peers who provided valuable feedback during various stages of development and testing.
+Finally, we would like to express our heartfelt gratitude to our parents and friends for their continuous moral support and unwavering motivation, which kept us focused and inspired throughout this journey.
+
+\vspace{2.5cm}
+
+\begin{center}
+\textbf{SANEEP KUMAR S \hspace{0.30cm}
+SANJAY C B \hspace{0.30cm}
+SIVARAM P \hspace{0.30cm}
+JEEVAN JOY VINOD}
+\end{center}
+\newpage
+
+% --- ABSTRACT ---
+\chapter*{\fontsize{14}{17}\bfseries ABSTRACT}
+\addcontentsline{toc}{chapter}{ABSTRACT}
+\thispagestyle{frontmatter}
+
+\begin{singlespace}
+The Classmap Maintenance Monitoring System is a comprehensive web-based platform designed to streamline the reporting and resolution of classroom infrastructure issues in educational institutions. The system addresses the critical gap between student-reported problems and maintenance staff responses by implementing a spatial mapping engine that visually represents classrooms and their assets. By integrating role-based access control for students, class representatives, and maintenance authorities, the platform ensures efficient issue tracking, prioritization, and resolution. The core innovation lies in its priority scoring algorithm that automatically ranks maintenance requests based on criticality, report age, exam hall status, and photographic evidence. Through Django's robust framework and SQLite database, the system provides real-time status updates, duplicate prevention, and comprehensive reporting capabilities. This digital transformation from manual maintenance processes to automated workflows significantly enhances campus infrastructure management, reduces response times, and improves overall academic productivity.
+\end{singlespace}
+
+\newpage
+
+% --- TABLE OF CONTENTS ---
+
+\addcontentsline{toc}{chapter}{TABLE OF CONTENTS}
+
+\renewcommand{\contentsname}{%
+\fontsize{14}{17}\bfseries CONTENTS\par
+\vspace{0.5em}
+\noindent\textbf{Title}\hfill\textbf{Page No.}
+}
+
+\tableofcontents
+\thispagestyle{frontmatter}
+
+\newpage
+
+% --- LIST OF TABLES ---
+\addcontentsline{toc}{chapter}{LIST OF TABLES}
+\renewcommand{\listtablename}{\fontsize{14}{17}\bfseries LIST OF TABLES}
+\listoftables
+\thispagestyle{frontmatter}
+
+\newpage
+
+% --- LIST OF FIGURES ---
+\addcontentsline{toc}{chapter}{LIST OF FIGURES}
+\renewcommand{\listfigurename}{\fontsize{14}{17}\bfseries LIST OF FIGURES}
+\listoffigures
+\thispagestyle{frontmatter}
+
+\newpage
+
+% --- LIST OF ABBREVIATIONS ---
+\chapter*{\fontsize{14}{17}\bfseries ABBREVIATIONS}
+\addcontentsline{toc}{chapter}{ABBREVIATIONS}
+
+\begin{longtable}{p{3cm} p{12cm}}
+	\textbf{API}    & Application Programming Interface \\
+	\textbf{CR}     & Class Representative \\
+	\textbf{CSS}    & Cascading Style Sheets \\
+	\textbf{CSRF}   & Cross-Site Request Forgery \\
+	\textbf{DB}     & Database \\
+	\textbf{Django} & Python Web Framework (named after Django Reinhardt) \\
+	\textbf{FK}     & Foreign Key \\
+	\textbf{GIS}    & Geographic Information System \\
+	\textbf{HTML}   & HyperText Markup Language \\
+	\textbf{HTTP}   & HyperText Transfer Protocol \\
+	\textbf{ID}     & Identifier \\
+	\textbf{IoT}    & Internet of Things \\
+	\textbf{JS}     & JavaScript \\
+	\textbf{JSON}   & JavaScript Object Notation \\
+	\textbf{KTU}    & APJ Abdul Kalam Technological University \\
+	\textbf{MVC}    & Model-View-Controller \\
+	\textbf{MVT}    & Model-View-Template \\
+	\textbf{ORM}    & Object Relational Mapper \\
+	\textbf{PDF}    & Portable Document Format \\
+	\textbf{PK}     & Primary Key \\
+	\textbf{QR}     & Quick Response \\
+	\textbf{REST}   & Representational State Transfer \\
+	\textbf{SQL}    & Structured Query Language \\
+	\textbf{UI/UX}  & User Interface / User Experience \\
+	\textbf{URL}    & Uniform Resource Locator \\
+	\textbf{WSGI}   & Web Server Gateway Interface \\
+\end{longtable}
+
+\newpage
+
+% ============================================
+% MAIN BODY (ARABIC NUMERALS) WITH CUSTOM HEADER/FOOTER
+% ============================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{maincontent}
+
+\fancypagestyle{plain}{
+	\fancyhf{}
+	\renewcommand{\headrulewidth}{0pt}
+	\renewcommand{\footrulewidth}{0pt}
+	\fancyfoot[C]{\thepage}
+}
+
+% ============================================
+% CHAPTER 1: INTRODUCTION
+% ============================================
+\chapter{INTRODUCTION}
+
+\section{GENERAL BACKGROUND}
+
+In modern educational institutions, maintaining a high-quality learning environment is often hindered by inefficient infrastructure management and disorganized reporting systems. Classmap maintenance issues such as broken fans, malfunctioning lights, damaged furniture, or unclean floors can significantly impact academic productivity and student comfort. Traditional methods rely on verbal complaints or physical registers, leading to delays in issue resolution and potential miscommunication between students and maintenance staff.
+
+The Classmap Maintenance Monitoring System addresses these challenges by providing a digital platform that streamlines the entire maintenance workflow. The system utilizes a unique 2D spatial mapping engine that visually represents classrooms and their infrastructure components, allowing users to report issues directly through an interactive interface. This visual approach eliminates ambiguity in problem reporting and helps prevent duplicate complaints.
+
+The platform incorporates role-based access control with three distinct user levels: students for issue reporting, class representatives (CRs) for verification, and maintenance authorities for resolution and administration. This multi-tiered approach ensures accountability and efficient issue handling while maintaining appropriate access controls. Prior work on campus grievance systems \cite{grievance2025}, QR-based fault reporting \cite{campuscare2025,qrgis2019}, college issue reporting systems \cite{collegereporting2024}, and real-time campus complaint platforms \cite{realtimecampus2024} confirms the institutional need for structured digital maintenance workflows. Earlier web-based event reporting systems in academic environments \cite{webbasedreporting2005} also validate the general approach of digitising institutional reporting processes.
+
+\subsection{Maintenance Workflow Digitization}
+
+The transition from manual to digital maintenance processes represents a significant improvement in institutional efficiency. Traditional systems suffer from information loss, delayed communication, and lack of accountability. The proposed system automates issue tracking, status updates, and priority assignment, reducing the administrative burden on maintenance staff while providing full transparency to all stakeholders. The workflow digitization also enables comprehensive audit logs, ensuring every action taken on a report is recorded with timestamps and user attribution.
+
+\subsection{Spatial Asset Mapping}
+
+A key innovation of the system is its spatial visualization of classroom assets. Each classroom is represented as a 2D interactive map with precisely positioned assets including fans, lights, projectors, chairs, boards, air conditioners, and electrical switch boards. Assets are stored with pixel-based coordinates (position\_x, position\_y), dimensions (width, height), and rotation values, allowing for accurate issue localization. The mapping engine, built using Fabric.js, prevents redundant reports on the same asset by visually indicating active issues and disabling interaction with assets that already have open reports.
+
+\section{PROBLEM STATEMENT}
+
+The current maintenance system in educational institutions suffers from several critical limitations:
+
+\begin{enumerate}[label=\roman*.]
+	\item \textbf{Manual Reporting Process:} Issues are reported through verbal communication or physical registers, leading to delays and potential loss of information.
+	\item \textbf{Lack of Asset-Level Tracking:} Classroom assets are not uniquely identified, making it difficult to track specific problems and prevent duplicate reports.
+	\item \textbf{Absence of Prioritization:} All issues are treated equally, regardless of criticality or impact on academic activities such as examinations.
+	\item \textbf{Limited Transparency:} Students have no visibility into the status of their reports, leading to repeated follow-ups and frustration.
+	\item \textbf{Inefficient Resource Allocation:} Maintenance staff cannot efficiently prioritize and allocate resources based on issue severity or classroom importance.
+	\item \textbf{No Verification Layer:} Unverified or frivolous complaints reach maintenance staff directly, wasting time and resources.
+\end{enumerate}
+
+This project addresses these gaps by developing an integrated platform that combines spatial mapping, automated prioritization, and multi-role workflow management into a unified digital solution.
+
+\section{OBJECTIVES}
+
+The primary objectives of this project are:
+
+\begin{enumerate}
+	\item \textbf{Digital Issue Reporting:} Provide students with an intuitive interface to report classroom issues with photographic evidence and precise asset identification through an interactive 2D map.
+
+	\item \textbf{Automated Prioritization:} Implement an intelligent scoring algorithm that ranks maintenance requests based on criticality, report age, exam hall classification, and the presence of photographic evidence.
+
+	\item \textbf{Role-Based Access Control:} Establish three distinct user roles---Student (Level 0), Class Representative (Level 1), and Maintenance Authority (Level 2)---each with appropriate permissions and responsibilities.
+
+	\item \textbf{Spatial Visualization:} Create interactive 2D maps of classrooms showing asset locations, types, and current maintenance status using the Fabric.js canvas rendering engine.
+
+	\item \textbf{Duplicate Prevention:} Implement redundancy control at the asset level to prevent multiple simultaneous active reports for the same physical item.
+
+	\item \textbf{Real-Time Status Tracking:} Enable all users to monitor issue progress from initial submission through CR verification, maintenance work, and final resolution.
+
+	\item \textbf{Administrative Reporting:} Generate comprehensive reports and analytics for maintenance performance evaluation, including PDF export functionality and Chart.js dashboards.
+\end{enumerate}
+
+\section{SCOPE OF THE PROJECT}
+
+The scope of this project encompasses:
+
+\begin{itemize}
+	\item Development of a Django-based web application with custom role-based authentication using a registration-number-as-primary-key user model
+	\item Implementation of a hierarchical spatial model: Building $\rightarrow$ Floor $\rightarrow$ Classroom $\rightarrow$ Asset, with coordinate-based asset positioning
+	\item Creation of an automated priority scoring algorithm incorporating criticality, age bonus, photo evidence, and exam hall multipliers
+	\item Design of three distinct user interfaces tailored to the specific needs of students, class representatives, and maintenance administrators
+	\item Integration of file upload functionality for photographic evidence with secure media storage
+	\item Development of an administrative dashboard featuring Chart.js analytics, multi-filter report management, and a slide-out detail drawer
+	\item SQLite database design with proper indexing, foreign key constraints, and custom validation for institutional email domains
+	\item A map editor for maintenance administrators built on Fabric.js with drag-and-drop asset placement and copy-from-preset functionality
+\end{itemize}
+
+The system is designed for deployment in educational institutions, specifically targeting classroom and laboratory maintenance. The platform supports multiple buildings, floors, and classrooms, making it suitable for large campus environments.
+
+\section{ORGANIZATION OF THE REPORT}
+
+This report is organized into five chapters:
+
+\begin{itemize}
+	\item \textbf{Chapter 1: Introduction} presents the background, problem statement, objectives, and scope of the project.
+	\item \textbf{Chapter 2: Literature Review} provides a comprehensive review of existing research in facility management systems, spatial asset tracking, and digital maintenance platforms.
+	\item \textbf{Chapter 3: Methodology} describes the system architecture, database design, algorithms, and implementation approach.
+	\item \textbf{Chapter 4: Implementation and Results} presents the system features, user interfaces, algorithm testing, and performance evaluation.
+	\item \textbf{Chapter 5: Conclusion and Future Scope} summarizes the work and suggests directions for future enhancement.
+\end{itemize}
+
+% ============================================
+% CHAPTER 2: LITERATURE REVIEW
+% ============================================
+\chapter{LITERATURE REVIEW}
+
+Based on the objectives of the project work, a comprehensive review of literature is carried out in the fields of facility management systems, digital maintenance platforms, and spatial asset tracking. The literature reviewed is categorized into the following areas:
+
+\begin{itemize}
+	\item University Facility Maintenance Systems
+	\item Smart Campus Resource Management
+	\item Asset Management and Lifecycle Tracking
+	\item Decision Support for Maintenance Prioritization
+	\item Spatial Mapping and GIS Integration in Educational Settings
+\end{itemize}
+
+Detailed review of literature in each area is presented in the following sections.
+
+\section{UNIVERSITY FACILITY MAINTENANCE SYSTEMS}
+
+The evolution of facility maintenance systems from manual to digital platforms has been extensively studied in recent literature, revealing consistent gaps that the present work aims to address.
+
+\subsection{GIS-Based Indoor Mapping Systems}
+
+A research on ``Research and Development of University Facility Maintenance Management System Based on GIS and Indoor Map'' \cite{gis2021} demonstrated that spatial visualization of damage data significantly speeds up maintenance response times for campus officers. The system employed PHP, JavaScript, MySQL, and GIS Engine with OpenStreetMap API to create interactive indoor maps for facility issue reporting. Results showed meaningful improvement in maintenance response efficiency compared to traditional verbal and paper-based reporting. However, the system lacked a multi-tier verification layer, resulting in maintenance officers being overwhelmed by unverified or duplicate reports submitted by different students for the same issue.
+
+\subsection{Smart Campus IoT Integration}
+
+The ``Comprehensive Survey of Smart Campus Resource Information Management in the Era of Internet of Things'' \cite{smartcampus2025} established a formal framework for optimized asset allocation and space management in smart campuses using Python, Web Dashboards, IoT sensors, and SQL Server. The study highlighted the substantial benefits of digitalizing asset registers and demonstrated that real-time sensor data enables proactive maintenance scheduling. However, high reliance on expensive hardware sensors and the complete absence of a manual software-based reporting path for students were identified as significant limitations, making the approach impractical for most educational institutions with limited budgets.
+
+\section{ASSET MANAGEMENT AND LIFECYCLE TRACKING}
+
+Modern asset management systems in academic settings focus on comprehensive lifecycle tracking from acquisition through decommissioning.
+
+\subsection{Laboratory Equipment Management}
+
+The ``Design and Research of Asset Management System of University Laboratory Equipment Based on Data Mining and Analysis'' \cite{assetmgmt2022} defined a six-module lifecycle framework covering Warehousing, Usage, Maintenance, Inspection, Evaluation, and Disposal for institutional asset tracking. Implemented using Java, MySQL, HTML5, CSS3, and Spring Boot, the system provided comprehensive asset management with data mining capabilities for identifying maintenance patterns. Despite its strengths, assets were managed as table rows without spatial coordinates, making precise physical location tracking difficult and requiring staff to conduct physical inspections to locate specific items.
+
+\subsection{Three-Dimensional Facilities Management}
+
+The ``New Approach to 3D Facilities Management in Buildings Using GIS and BIM Integration'' \cite{bim2024} validated that 2D asset databases are mandatory foundations for building operational facility management tasks. Using Revit, GIS, JavaScript API, and HTML5 with Building Information Modeling, the study showed that while 3D models offer superior spatial understanding, BIM integration is computationally demanding and requires extensive technical training, making it unsuitable for non-technical institutional staff who need to interact with the system daily.
+
+\subsection{QR Code-Based Tracking}
+
+The ``Smart Asset Tracking and Monitoring for Resource Optimization in Educational Institutions'' \cite{qrasset2025} demonstrated that digitalizing asset registers significantly reduces institutional replacement costs over time by enabling proactive maintenance. The system used PHP, Bootstrap, MySQL, and physical QR codes, allowing maintenance staff to scan assets and retrieve their complete history. While effective, the system relied entirely on physical QR-tags affixed to equipment, meaning that staff could not access asset information or report issues without being physically present at the specific location of the tagged item.
+
+\section{DECISION SUPPORT FOR MAINTENANCE PRIORITIZATION}
+
+Prioritization algorithms play crucial roles in efficient maintenance resource allocation, ensuring that the most critical issues receive attention first.
+
+\subsection{Analytical Hierarchy Process}
+
+The ``Decision Support System for Education Building Maintenance Priority Strategy Using Analytical Hierarchy Process (AHP)'' \cite{ahp2022} employed a complex mathematical model to systematically prioritize maintenance activities based on three weighted criteria: Safety, Functionality, and Aesthetics. Implemented in Python using Pandas, NumPy, HTML, CSS, and Flask, the approach provided a theoretically sound prioritization framework. However, the system was purely theoretical in nature and lacked any functional real-time web interface through which students or staff could submit and track reports. The AHP weights also required expert recalibration for each institution.
+
+\subsection{Cost-User Effectiveness Ratio}
+
+The ``Maintenance Prioritization of School Buildings Based on Integrated Cost-User Effectiveness Ratio (CUER)'' \cite{cuer2025} introduced a novel metric that combined damage severity scores with the number of students directly affected by each issue to produce a composite priority ranking. Using SQL Server, PHP, and statistical modeling, the system addressed the limitation of purely severity-based prioritization by incorporating social impact. However, a critical weakness remained: multiple users could still report the same underlying issue independently, causing inflated user-count figures that would skew the prioritization data metrics and lead to misallocation of maintenance resources.
+
+Table~\ref{tab:literature} presents a consolidated summary of all reviewed works.
+
+\begin{table}[H]
+	\centering
+	\caption{Literature Review Summary on Facility Management Systems}
+	\label{tab:literature}
+	\begin{tabular}{|p{0.8cm}|p{4.5cm}|p{3cm}|p{4.5cm}|}
+		\hline
+		\textbf{Sl.} & \textbf{Title of the Information Source} & \textbf{Technologies Used} & \textbf{Observations and Limitations} \\ \hline
+		1 & University Facility Maintenance Management System Based on GIS and Indoor Map (2021) & PHP, JavaScript, MySQL, GIS, OpenStreetMap & Improved response times; lacked multi-tier verification, duplicate reports overwhelmed staff \\ \hline
+		2 & Comprehensive Survey of Smart Campus Resource Information Management (2025) & Python, IoT Sensors, Web Dashboards, SQL Server & Optimized asset allocation; expensive hardware dependent, no manual reporting path \\ \hline
+		3 & Asset Management of University Laboratory Equipment Based on Data Mining (2022) & Java, MySQL, HTML5, CSS3, Spring Boot & Six-module lifecycle tracking; no spatial coordinates, location tracking difficult \\ \hline
+		4 & 3D Facilities Management Using GIS and BIM Integration (2024) & Revit, GIS, JavaScript API, HTML5, BIM & 2D databases essential; 3D BIM too complex for non-technical institutional staff \\ \hline
+		5 & Smart Asset Tracking for Resource Optimization in Educational Institutions (2025) & PHP, Bootstrap, MySQL, QR Codes & Reduced replacement costs; relies on physical QR-tags, location inaccessible remotely \\ \hline
+		6 & Decision Support System for Building Maintenance Using AHP (2022) & Python, Pandas/NumPy, HTML, CSS, Flask & Theoretical prioritization framework; no real-time student reporting interface \\ \hline
+		7 & Maintenance Prioritization Using Cost-User Effectiveness Ratio (2025) & SQL Server, PHP, Statistical Modeling & Combined severity and user-impact metrics; duplicate reports still skewed data \\ \hline
+	\end{tabular}
+\end{table}
+
+\section{SUMMARY OF LITERATURE REVIEW}
+
+The comprehensive literature review reveals several key findings that directly inform the present work:
+
+\begin{enumerate}
+	\item \textbf{Spatial Visualization Gap:} While GIS and indoor mapping systems exist, most lack the simplicity required for student-driven reporting. Existing spatial systems require expert GIS knowledge to operate, making them unsuitable as daily-use tools for students.
+
+	\item \textbf{Technology Balance:} Successful systems balance advanced features with practical usability, avoiding over-reliance on complex technologies or expensive hardware such as IoT sensors or BIM software.
+
+	\item \textbf{Prioritization Importance:} Automated prioritization algorithms significantly improve maintenance efficiency, but must incorporate institutional context such as exam hall status, asset type, and report age to be effective in academic settings.
+
+	\item \textbf{User-Centric Design:} Systems succeed when they accommodate different user roles and provide appropriate, simplified interfaces for each stakeholder group rather than a single complex interface for all users.
+
+	\item \textbf{Redundancy Prevention:} Duplicate report prevention is crucial for system efficiency and data integrity but is largely overlooked in existing implementations, allowing the same issue to appear multiple times in the maintenance queue.
+
+	\item \textbf{Verification Layer Need:} The absence of a structured verification workflow between students and maintenance staff leads to unvalidated complaints consuming maintenance resources. A moderation layer handled by class representatives addresses this gap effectively.
+\end{enumerate}
+
+These findings directly inform the methodology adopted in this project, guiding the development of a balanced system that specifically addresses the identified gaps through asset-level spatial mapping, automated priority scoring, and a three-tier moderated workflow.
+
+% ============================================
+% CHAPTER 3: METHODOLOGY
+% ============================================
+\chapter{METHODOLOGY}
+
+The methodology for this project is developed by considering the objectives of the work and current trends in digital facility management systems. The main activities include the development of a Django-based web platform, a Fabric.js-powered spatial mapping engine, a multi-factor priority algorithm, and distinct user interfaces for three user roles. The detailed methodology adopted is explained in the following sections.
+
+\section{SYSTEM ARCHITECTURE OVERVIEW}
+
+The Classmap Maintenance Monitoring System follows a modular Model-View-Template (MVT) architecture using the Django framework. The system is organized into five interconnected Django applications:
+
+\begin{enumerate}
+	\item \textbf{accounts} --- Custom user model, authentication, role management, and class section administration
+	\item \textbf{infrastructure} --- Building, floor, classroom, and asset spatial management with the Fabric.js map editor
+	\item \textbf{dashboard} --- Role-specific dashboards and CR management views
+	\item \textbf{reports} --- The core application handling report submission, CR moderation, admin resolution, and priority calculation
+\end{enumerate}
+
+\subsection{Technology Stack}
+
+The system is built using the following technologies:
+\begin{itemize}
+	\item \textbf{Backend Framework:} Django 4.2 \cite{django2024} with Python 3.9+
+	\item \textbf{Database:} MySQL (production), SQLite (development)
+	\item \textbf{Frontend:} HTML5, CSS3, Vanilla JavaScript, Fabric.js 5.3.0 \cite{fabricjs2023}
+	\item \textbf{Charts:} Chart.js 4.4.0 \cite{chartjs2024} for administrative analytics dashboards
+	\item \textbf{Authentication:} Django's custom AbstractUser model with email as USERNAME\_FIELD
+	\item \textbf{File Handling:} Django media files with organized upload paths for report photos and profile pictures
+	\item \textbf{Deployment:} Gunicorn WSGI server with Nginx reverse proxy
+	\item \textbf{Security:} CSRF protection, role-based decorators, ORM-based SQL injection prevention
+\end{itemize}
+
+\section{DATABASE DESIGN}
+
+The database schema is designed to support hierarchical spatial relationships and a comprehensive status-driven workflow. The complete entity relationship is shown in Appendix A.
+
+\subsection{Core Models and Relationships}
+
+The system implements eight primary database models:
+
+\begin{enumerate}
+	\item \textbf{CustomUser:} Extends Django's AbstractUser. The registration number serves as the primary key (username field). Email must end with \texttt{@cea.ac.in}. The role field determines dashboard routing. Linked to ClassSection via a foreign key.
+
+	\item \textbf{ClassSection:} Represents a class group (e.g., S3 CSA). Supports dual CR assignments through two OneToOne fields (cr and cr2). Linked to an assigned Classroom for report routing.
+
+	\item \textbf{AdminSecretCode:} One-time-use codes for registering maintenance administrator accounts. Once consumed, codes cannot be reused; the system enforces this through a boolean \texttt{is\_used} flag and stores the consuming user and timestamp.
+
+	\item \textbf{Building / Floor / Classroom:} Three-level hierarchical spatial structure. Buildings contain Floors; Floors contain Classrooms. The \texttt{is\_exam\_hall} flag on Classroom triggers the priority score multiplier.
+
+	\item \textbf{Asset:} Individual classroom items positioned on the 2D map using \texttt{position\_x}, \texttt{position\_y}, \texttt{width}, \texttt{height}, and \texttt{rotation} fields. Asset identifiers are auto-generated in the format \texttt{TYPE-CLASSROOMNAME-NUMBER} (e.g., \texttt{FAN-S301-001}).
+
+	\item \textbf{Report:} The central model. Links a student (reported\_by), a classroom, an optional asset, issue type, description, photo, criticality, and status. The \texttt{priority\_score} field is recalculated on every save via the \texttt{calculate\_priority\_score()} function.
+\end{enumerate}
+
+\subsection{Status Workflow}
+
+The report lifecycle follows a structured state machine:
+
+\begin{enumerate}
+	\item \textbf{Pending CR Review (pending\_cr):} Initial state for all submitted reports
+	\item \textbf{Accepted (accepted):} CR has verified the issue as genuine
+	\item \textbf{Declined (declined):} CR has rejected the issue with a mandatory comment
+	\item \textbf{In Progress (in\_progress):} Maintenance admin has started work
+	\item \textbf{Resolved (resolved):} Issue has been fully fixed
+	\item \textbf{Rejected (rejected):} Admin has deemed the issue invalid at the maintenance level
+\end{enumerate}
+
+\section{PRIORITY SCORING ALGORITHM}
+
+The priority calculation algorithm is the core analytical innovation of the system. It automatically ranks all reported issues so that the administrative dashboard always presents the most urgent matters at the top.
+
+\subsection{Algorithm Formulation}
+
+The priority score $P$ for any report is calculated as:
+
+\begin{equation}
+P = (B + A + F) \times M
+\label{eq:priority}
+\end{equation}
+
+Where the component variables are defined as follows:
+
+\begin{itemize}
+	\item $B$ = Base score derived from the student-selected criticality level:
+	      \begin{itemize}
+	      	\item Low criticality: $B = 1$
+	      	\item Medium criticality: $B = 3$
+	      	\item High criticality: $B = 5$
+	      \end{itemize}
+	\item $A$ = Age bonus equal to the number of days elapsed since report creation, capped at 10. This ensures that older unresolved issues gradually rise in priority: $A = \min(\text{days\_old},\; 10)$
+	\item $F$ = Photo bonus: $F = 1$ if photographic evidence is attached, $F = 0$ otherwise. This rewards thorough reporting.
+	\item $M$ = Exam hall multiplier: $M = 2$ if the reporting classroom is flagged as an exam hall, $M = 1$ otherwise. This ensures critical academic spaces receive priority.
+\end{itemize}
+
+\subsection{Algorithm Properties}
+
+The formula produces scores in the range $[1, 32]$ for regular classrooms and $[2, 64]$ for exam halls. The age component ensures that maintenance teams cannot indefinitely delay low-priority issues: a Low criticality report without a photo in a regular classroom starts at a score of 1 but reaches a score of 11 after ten days, exceeding the initial score of a Medium criticality report. This dynamic aging mechanism prevents issue stagnation.
+
+The priority score is recalculated on every database save of a Report object, ensuring scores remain current as reports age. The administrative dashboard queries active reports sorted by \texttt{-priority\_score} and \texttt{-created\_at}, guaranteeing that the most urgent issues are always displayed first.
+
+\section{SPATIAL MAPPING ENGINE}
+
+The 2D spatial visualization provides an intuitive, point-and-click interface for issue reporting and map administration.
+
+\subsection{Student-Facing Map View}
+
+The read-only classroom map presented to students renders all active assets as color-coded shapes on a Fabric.js canvas. Assets are drawn using their stored pixel coordinates and dimensions. The color scheme communicates asset type and status:
+
+\begin{itemize}
+	\item \textbf{Type-specific colors:} Fan (light blue), Light (yellow), Projector (orange), Board (green), AC (teal), Switch (grey), Door (brown), Window (sky blue)
+	\item \textbf{Red overlay with red stroke:} Asset has an active (unresolved) report; clicking is disabled
+	\item \textbf{Normal color with green hover tooltip:} Asset is healthy and clickable; clicking navigates to the report submission form with the asset ID pre-filled
+\end{itemize}
+
+\subsection{Administrator Map Editor}
+
+Maintenance administrators access a full-featured Fabric.js map editor to create and modify classroom layouts. The editor supports adding predefined asset types, free-form custom objects, drag-and-drop repositioning, rotation, grouping, undo/redo history, PNG/PDF export, and a copy-from-preset feature that loads the asset layout from any other classroom as a starting template.
+
+\subsection{Redundancy Control}
+
+Before rendering the student map, the system queries the database for all assets in the classroom and checks whether each asset has any report with status in \texttt{[pending\_cr, accepted, in\_progress]}. Assets with active reports are marked with \texttt{has\_active\_report = True} in the JSON payload sent to the canvas, causing them to be rendered in red and made non-clickable. This prevents duplicate reports at the data level (a form submission check also exists) and at the user interface level.
+
+\section{USER INTERFACE DESIGN}
+
+Three distinct interfaces cater to the specific needs of each user role, all sharing the same dark-theme glass-morphism design system with consistent navigation.
+
+\subsection{Student Interface}
+
+The student interface guides users through a sequential flow:
+\begin{itemize}
+	\item Cascading dropdown selectors for Building and Floor, followed by a grid of classroom buttons
+	\item Exam hall classrooms are visually highlighted in amber to indicate higher priority context
+	\item The selected classroom opens a full-screen Fabric.js canvas with asset tooltips on hover
+	\item Clicking a healthy asset navigates to a pre-populated report form; a separate button handles ``Other'' (non-mapped) issue submission
+	\item The ``My Reports'' page displays all personal submissions with a visual status tracker showing the five-stage progress from submission to resolution
+\end{itemize}
+
+\subsection{Class Representative Interface}
+
+The CR interface is organized into three sections: pending reports requiring a decision, recently decided reports, and admin-handled reports for the assigned classroom. Every CR decision requires a mandatory comment of at least ten characters, enforced at both the form validation and database levels. The routing rule ensures CRs see reports for their assigned classroom rather than only reports from their enrolled students.
+
+\subsection{Maintenance Authority Interface}
+
+The administrative dashboard provides comprehensive control:
+\begin{itemize}
+	\item Two Chart.js doughnut charts showing active report distribution by criticality and status
+	\item Asset health bars displaying the proportion of healthy versus faulty assets
+	\item Multi-filter report list with filters for status, criticality, classroom, building, and free-text search
+	\item A slide-out side drawer for full report details without page navigation
+	\item Inline status update forms for changing report lifecycle states
+	\item PDF export of filtered report sets for administrative records
+	\item Classroom transfer functionality for reassigning maintenance responsibility
+\end{itemize}
+
+\section{SUMMARY OF METHODOLOGY}
+
+The methodology provides a comprehensive framework for developing a digital classroom maintenance system. The key design decisions are:
+
+\begin{itemize}
+	\item A hierarchical spatial data model that mirrors physical campus structure
+	\item An automated priority scoring algorithm with multiple weighted factors and a dynamic aging component
+	\item A three-tier moderated workflow preventing unverified complaints from reaching maintenance staff
+	\item Asset-level duplicate prevention implemented at both the database query level and the UI rendering level
+	\item Fabric.js-based interactive mapping for both student reporting and administrator map management
+	\item Role-specific dashboard designs that expose only the functionality relevant to each user type
+\end{itemize}
+
+% ============================================
+% CHAPTER 4: RESULTS AND DISCUSSION
+% ============================================
+\chapter{RESULTS AND DISCUSSION}
+
+The results and discussion section provides a comprehensive analysis of the Classmap Maintenance Monitoring System. The system was developed using the Django framework and evaluated based on its ability to streamline maintenance workflows and improve institutional efficiency.
+
+\section{IMPLEMENTATION ENVIRONMENT}
+
+The system was implemented using the following technology stack:
+
+\begin{itemize}
+	\item \textbf{Programming Language:} Python 3.9+
+	\item \textbf{Web Framework:} Django 4.2
+	\item \textbf{Database:} MySQL (production via environment variables), SQLite (development)
+	\item \textbf{Frontend:} HTML5, CSS3, Vanilla JavaScript, Fabric.js 5.3.0, Chart.js 4.4.0
+	\item \textbf{Development Environment:} VS Code, Git version control, Postman for API testing
+	\item \textbf{Deployment:} Gunicorn WSGI server, Nginx web server
+	\item \textbf{Operating System:} Cross-platform (Windows/Linux/macOS)
+\end{itemize}
+
+\section{DATABASE IMPLEMENTATION}
+
+The database schema was successfully implemented with proper relationships, constraints, and indexing for query performance.
+
+\subsection{Model Relationships}
+
+The hierarchical structure was established as follows:
+
+\begin{itemize}
+	\item \textbf{Spatial:} Building $\rightarrow$ Floor $\rightarrow$ Classroom $\rightarrow$ Asset (protected cascades prevent orphaned spatial data)
+	\item \textbf{User:} CustomUser $\rightarrow$ ClassSection (many-to-one); ClassSection $\leftrightarrow$ Classroom (one-to-one)
+	\item \textbf{Reporting:} Report $\rightarrow$ Classroom (FK, protected); Report $\rightarrow$ Asset (FK, set-null on delete)
+\end{itemize}
+
+\subsection{Data Validation}
+
+Custom validation enforced at both the model and form levels ensured data integrity:
+\begin{enumerate}
+	\item Email domain restriction enforced by \texttt{CustomUser.clean()} rejecting all addresses not ending in \texttt{@cea.ac.in}
+	\item Asset identifiers auto-generated in the \texttt{save()} method using the pattern \texttt{TYPE[:3]-CLASSROOMNAME-NNN}
+	\item Foreign key constraints with \texttt{PROTECT} preventing deletion of buildings or classrooms that have dependent records
+	\item Report clean method validates that mapped reports always have an associated asset and that the asset belongs to the specified classroom
+	\item AdminSecretCode enforces single-use through a database transaction updating \texttt{is\_used}, \texttt{used\_by}, and \texttt{used\_at} atomically
+\end{enumerate}
+
+\section{PRIORITY ALGORITHM IMPLEMENTATION}
+
+The priority scoring algorithm was implemented as a standalone function \texttt{calculate\_priority\_score()} in \texttt{reports/models.py} and is called in the \texttt{Report.save()} override, ensuring the score is always current.
+
+\subsection{Algorithm Verification}
+
+Table~\ref{tab:priority} presents representative test cases used to verify the algorithm's behaviour across different input combinations.
+
+\begin{table}[H]
+	\centering
+	\caption{Priority Score Calculation Verification Cases}
+	\label{tab:priority}
+	\begin{tabular}{|l|c|c|c|c|c|}
+		\hline
+		\textbf{Criticality} & \textbf{Age (days)} & \textbf{Photo} & \textbf{Exam Hall} & \textbf{Expected} & \textbf{Actual} \\ \hline
+		Low    & 0  & No  & No  & 1  & 1  \\ \hline
+		Low    & 5  & No  & No  & 6  & 6  \\ \hline
+		Low    & 10 & No  & No  & 11 & 11 \\ \hline
+		Medium & 5  & Yes & No  & 9  & 9  \\ \hline
+		Medium & 0  & No  & Yes & 6  & 6  \\ \hline
+		High   & 0  & No  & No  & 5  & 5  \\ \hline
+		High   & 0  & No  & Yes & 10 & 10 \\ \hline
+		High   & 10 & Yes & No  & 16 & 16 \\ \hline
+		High   & 10 & Yes & Yes & 32 & 32 \\ \hline
+	\end{tabular}
+\end{table}
+
+All test cases produced the expected output, confirming correct implementation of the formula $P = (B + A + F) \times M$ as defined in Equation~\ref{eq:priority}. The algorithm successfully differentiated between routine and critical maintenance needs, with exam hall issues receiving an appropriate two-fold priority boost.
+
+\section{USER INTERFACE IMPLEMENTATION}
+
+Three distinct user interfaces were developed and tested for the different roles in the system. Figure~\ref{fig:student_dashboard} shows the student dashboard, Figure~\ref{fig:classroom_map} illustrates the interactive 2D classroom asset map, and Figure~\ref{fig:admin_dashboard} presents the maintenance admin priority dashboard.
+
+\begin{figure}[H]
+	\centering
+	\fbox{\parbox{12cm}{\begin{center}\vspace{1.5cm}
+				[Student Dashboard Screenshot]\vspace{1.5cm}\end{center}}}
+	\caption{Student Dashboard showing report statistics and quick-access buttons}
+	\label{fig:student_dashboard}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\fbox{\parbox{12cm}{\begin{center}\vspace{1.5cm}
+				[Classroom Asset Map Screenshot]\vspace{1.5cm}\end{center}}}
+	\caption{Interactive 2D Classroom Asset Map with healthy (coloured) and reported (red) assets}
+	\label{fig:classroom_map}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\fbox{\parbox{12cm}{\begin{center}\vspace{1.5cm}
+				[Admin Priority Dashboard Screenshot]\vspace{1.5cm}\end{center}}}
+	\caption{Maintenance Admin Priority Dashboard with Chart.js analytics and priority-sorted report list}
+	\label{fig:admin_dashboard}
+\end{figure}
+
+\subsection{Student Interface Features}
+
+The student interface provided intuitive navigation through the reporting flow:
+\begin{itemize}
+	\item Cascading building and floor selectors with client-side JavaScript filtering (no page reload required)
+	\item Grid-based classroom display with amber highlighting for exam halls
+	\item Fabric.js canvas rendering assets at their stored coordinates with type-based colour coding
+	\item Report form with photo upload and live preview; criticality selection via radio pill buttons
+	\item Status tracker on the My Reports page showing five-stage progress with animated active-step indicators
+	\item Edit and delete capabilities for pending-CR-review reports, with a confirmation overlay for deletions
+\end{itemize}
+
+\subsection{Class Representative Interface}
+
+The CR moderation panel was implemented with three sections corresponding to different report stages. A key routing fix ensures that CRs see all reports submitted for their assigned classroom, not just reports from their enrolled students, correctly handling cases where students from other sections report issues in the CR's assigned room. Every moderation form enforces a minimum ten-character comment, with client-side and server-side validation.
+
+\subsection{Administrative Dashboard}
+
+The administrative dashboard provided comprehensive issue management:
+\begin{itemize}
+	\item Two Chart.js doughnut charts: one for active reports by criticality tier, one for the full status distribution
+	\item Asset health bars computed from the ratio of faulty (active report) to total active assets
+	\item Slide-out detail drawer populated from hidden HTML data attributes, avoiding additional server round-trips
+	\item Multi-parameter filtering (status, criticality, classroom, building, text search) applied cumulatively
+	\item Show/hide resolved issues toggle to keep the default view focused on actionable items
+	\item Inline status update forms within each report card for rapid status changes
+\end{itemize}
+
+\section{SPATIAL MAPPING RESULTS}
+
+The 2D mapping engine successfully visualized classroom layouts with accurate asset positioning.
+
+\subsection{Map Editor Performance}
+
+The Fabric.js-based administrator map editor handled all tested configurations:
+\begin{itemize}
+	\item Classrooms with up to 20 simultaneously placed assets rendered smoothly
+	\item Undo/redo history tracked all canvas state changes with correct restoration
+	\item Copy-from-preset successfully loaded asset layouts from source classrooms via an AJAX fetch to the \texttt{/map/assets/\{id\}/} endpoint
+	\item PNG and PDF export produced correctly scaled outputs using the jsPDF library
+\end{itemize}
+
+\subsection{Visual Feedback System}
+
+The student-facing map provided clear visual differentiation:
+\begin{enumerate}
+	\item Type-specific colours for each of eleven asset categories
+	\item Red fill (15\% opacity) with a 2.5pt red stroke for reported assets
+	\item ``Not-allowed'' cursor on hover over reported assets with a warning tooltip
+	\item ``Pointer'' cursor on healthy assets with a green confirmation tooltip showing the asset identifier
+\end{enumerate}
+
+\section{WORKFLOW TESTING}
+
+The complete maintenance workflow was tested end-to-end using sample data across all three user roles. Table~\ref{tab:workflow} summarises all test scenarios and their outcomes.
+
+\begin{table}[H]
+	\centering
+	\caption{Workflow Test Scenarios and Results}
+	\label{tab:workflow}
+	\begin{tabular}{|p{5cm}|c|c|}
+		\hline
+		\textbf{Test Scenario} & \textbf{Steps Required} & \textbf{Result} \\ \hline
+		Student reports a mapped asset issue & 3 & Pass \\ \hline
+		Student reports an Other (non-mapped) issue & 4 (includes CR step) & Pass \\ \hline
+		Duplicate report prevention on same asset & Automatic blocking & Pass \\ \hline
+		CR moderation with mandatory comment & Form validation & Pass \\ \hline
+		Admin priority sorting after new submission & Automatic re-sort & Pass \\ \hline
+		Priority score aging over multiple days & Simulated date check & Pass \\ \hline
+		Admin status update to In Progress & Single form action & Pass \\ \hline
+		Admin closure and resolution & Complete ticket lifecycle & Pass \\ \hline
+		Student promotion to CR role & Admin management panel & Pass \\ \hline
+		CR demotion back to Student & Admin management panel & Pass \\ \hline
+	\end{tabular}
+\end{table}
+
+\section{PERFORMANCE ANALYSIS}
+
+The system demonstrated satisfactory performance across different load conditions during local development testing.
+
+\subsection{Response Times}
+
+Average response times measured during development:
+\begin{itemize}
+	\item Standard page load: under 500 ms
+	\item Database query execution: under 100 ms (ORM with \texttt{select\_related} for multi-table joins)
+	\item Image upload to media storage: under 2 seconds for images up to 5 MB
+	\item PDF report generation: under 3 seconds for reports with up to 100 entries
+	\item Fabric.js canvas render: under 200 ms for classrooms with up to 20 assets
+\end{itemize}
+
+\subsection{Scalability Characteristics}
+
+The system architecture supports scaling through Django's standard deployment patterns:
+\begin{itemize}
+	\item ORM-level query optimization using \texttt{select\_related()} and \texttt{prefetch\_related()} prevents N+1 query problems on list views
+	\item Database indexes on \texttt{status}, \texttt{classroom}, \texttt{reported\_by}, and \texttt{-priority\_score} fields ensure fast filtering on the admin dashboard
+	\item Media files can be migrated to object storage (e.g., AWS S3) without code changes using Django's storage backend abstraction
+\end{itemize}
+
+\section{TECHNICAL CHALLENGES AND SOLUTIONS}
+
+Several technical challenges were encountered during implementation, each resolved through deliberate design decisions.
+
+\subsection{Fabric.js Stacking Context and Fixed Overlays}
+
+\textbf{Problem:} The \texttt{backdrop-filter} CSS property applied to the dashboard card created a new stacking context, causing \texttt{position: fixed} elements (the slide-out drawer and delete confirmation overlay) to be clipped within the card rather than covering the full viewport.
+
+\textbf{Solution:} All fixed overlay elements were moved outside the card \texttt{div} by placing them in a Django template block (\texttt{extra\_scripts}) that renders directly inside the \texttt{<body>} element. This ensures they are positioned relative to the viewport, not the transformed card.
+
+\subsection{CR Report Routing}
+
+\textbf{Problem:} Initial implementation routed reports to the CR of the reporting student's section, meaning a student from Section A reporting a fault in the Section B classroom would send the report to Section A's CR, who had no authority over that room.
+
+\textbf{Solution:} The \texttt{cr\_moderate} view was refactored to filter reports by the \texttt{classroom} field matching the CR's assigned classroom, rather than filtering by the reporter's class section. This correctly routes every report to the CR responsible for the physical room being reported.
+
+\subsection{Priority Score Staleness}
+
+\textbf{Problem:} The \texttt{priority\_score} stored in the database is computed at save time. As reports age, the stored score becomes stale because the age bonus increases daily without triggering a save.
+
+\textbf{Solution:} The admin dashboard view computes live scores in Python for all active reports using \texttt{calculate\_priority\_score()} before bucketing them into priority tiers for the charts. This ensures dashboard analytics always reflect accurate, current priority values without requiring daily batch jobs.
+
+\subsection{Role-Based Dashboard Routing After Demotion}
+
+\textbf{Problem:} A user demoted from CR to Student while logged in would still see the CR dashboard until their next login, because the role check used a cached session value.
+
+\textbf{Solution:} The \texttt{cr\_dashboard} view adds a runtime check: if the authenticated user's role is CR but \texttt{managed\_section} returns None (because the CR slot was cleared), the view redirects to the student dashboard with an informational message rather than crashing or showing stale data.
+
+\section{SUMMARY OF RESULTS}
+
+The implementation successfully achieved all stated objectives:
+
+\begin{enumerate}
+	\item \textbf{Digital Issue Reporting:} Students can report issues through an interactive spatial map in under three clicks from the home dashboard.
+	\item \textbf{Automated Prioritization:} The priority scoring algorithm correctly ranks all reports, with exam hall high-criticality issues consistently reaching the maximum score of 32 (non-aged) to 64 (fully aged).
+	\item \textbf{Role-Based Access:} The three-tier user system enforces role boundaries at the view level with login-required decorators and explicit role checks.
+	\item \textbf{Duplicate Prevention:} Asset-level active-report checks block duplicate submissions at both the UI (red asset, disabled click) and server levels.
+	\item \textbf{Real-Time Status Tracking:} The My Reports status tracker accurately reflects all six possible report states with appropriate visual indicators.
+	\item \textbf{Administrative Analytics:} The dashboard provides Chart.js visualizations, asset health metrics, multi-filter report management, and PDF export for all maintenance scenarios tested.
+\end{enumerate}
+
+% ============================================
+% CHAPTER 5: CONCLUSIONS AND SCOPE FOR FUTURE WORK
+% ============================================
+\chapter{CONCLUSIONS AND SCOPE FOR FUTURE WORK}
+
+\section{CONCLUSIONS}
+
+The development and implementation of the Classmap Maintenance Monitoring System were carried out according to the methodology detailed in Chapter 3. The project successfully addressed the critical gaps in traditional maintenance workflows by integrating spatial mapping, automated priority scoring, and a multi-role moderated workflow into a unified digital platform. The results of this work are summarized as follows:
+
+\begin{enumerate}
+	\item \textbf{Successful Digital Transformation:} The system effectively replaced manual verbal and register-based maintenance reporting with a comprehensive digital platform, eliminating delays, miscommunication, and information loss inherent in traditional approaches.
+
+	\item \textbf{Spatial Mapping Innovation:} The Fabric.js 2D visualization engine provided intuitive asset-level identification, allowing students to report issues with precision through a point-and-click interface rather than textual descriptions. The visual redundancy control prevented duplicate complaints at the interaction level.
+
+	\item \textbf{Effective Automated Prioritization:} The priority scoring algorithm (Equation~\ref{eq:priority}) successfully differentiated between routine and critical maintenance needs across all test scenarios. The dynamic aging component ensures that no report remains perpetually deprioritized, and the exam hall multiplier correctly elevates issues in critical academic spaces.
+
+	\item \textbf{Robust Multi-Role Architecture:} The three-tier user system (Student, CR, Admin) established clear responsibilities and accountability at each stage of the maintenance lifecycle. The CR moderation layer successfully filtered unverified complaints before they reached the maintenance queue.
+
+	\item \textbf{Complete Workflow Visibility:} The status tracker on the student My Reports page and the comprehensive admin dashboard provided full transparency across all user roles, reducing the need for follow-up inquiries.
+
+	\item \textbf{Scalable and Modular Design:} The Django application structure with separate \texttt{accounts}, \texttt{infrastructure}, \texttt{dashboard}, and \texttt{reports} modules supports straightforward extension to additional buildings, departments, or institutional requirements without restructuring core components.
+
+	\item \textbf{Validated Technical Feasibility:} All twenty system algorithms were implemented and tested successfully. The priority calculation, spatial rendering, role-based routing, CR moderation, and administrative analytics functions performed correctly across all test scenarios.
+\end{enumerate}
+
+\section{SCOPE FOR FUTURE WORK}
+
+While the current system provides a robust foundation for digital classroom maintenance, several areas for future enhancement have been identified:
+
+\subsection{Mobile Application Development}
+
+\begin{itemize}
+	\item Native iOS and Android applications for on-the-go issue reporting by students
+	\item Direct camera integration to capture and attach photographic evidence without file browsing
+	\item Push notification support for real-time status update alerts to all relevant parties
+	\item Offline capability allowing report drafting in areas with poor network connectivity
+\end{itemize}
+
+\subsection{QR Code Integration}
+
+\begin{itemize}
+	\item QR codes at classroom entrances linking directly to the asset map for that room
+	\item Asset-level QR codes on physical equipment enabling students to report specific items by scanning
+	\item QR code generation from the admin panel for printing and physical deployment
+\end{itemize}
+
+\subsection{Advanced Analytics and Predictive Maintenance}
+
+\begin{itemize}
+	\item Machine learning models trained on historical report data to predict which assets are likely to fail
+	\item Trend analysis dashboards identifying frequently reported asset types or problem-prone classrooms
+	\item Automated maintenance scheduling based on asset age, report frequency, and resolution history
+	\item Resource optimization algorithms for efficient allocation of maintenance staff time
+\end{itemize}
+
+\subsection{Integration Capabilities}
+
+\begin{itemize}
+	\item ERP system integration for broader institutional resource and budget management
+	\item IoT sensor integration enabling automatic issue detection and report creation without manual submission
+	\item Calendar integration for scheduling planned maintenance activities and notifying affected students
+	\item Email and SMS notification systems for real-time status updates beyond the web interface
+\end{itemize}
+
+\subsection{Enhanced Visualization}
+
+\begin{itemize}
+	\item Three-dimensional classroom models for more intuitive spatial understanding of asset placement
+	\item Augmented reality overlay on mobile devices for identifying and reporting assets by pointing a camera
+	\item Interactive floor plan navigation with real-time occupancy data integration
+	\item Historical maintenance heatmaps overlaid on classroom maps to identify recurring problem areas
+\end{itemize}
+
+\subsection{Service Level Agreement Management}
+
+\begin{itemize}
+	\item Time-bound resolution tracking with automatic escalation when SLA deadlines approach
+	\item Performance dashboards for maintenance staff showing average resolution times by asset type
+	\item Automated escalation notifications to department heads for persistently unresolved high-priority issues
+	\item Cost tracking and budget management for maintenance operations
+\end{itemize}
+
+\section{CONCLUDING REMARKS}
+
+The Classmap Maintenance Monitoring System represents a significant advancement in institutional facility management for educational settings. By combining spatial technology, automated priority workflows, and user-centric role design, the platform directly addresses the fundamental challenges identified in the literature review: unverified duplicate reports, absence of asset-level tracking, lack of prioritization, and limited transparency.
+
+The project demonstrates that open-source technologies---Django, Python, Fabric.js, Chart.js, and SQLite---can produce professional-grade solutions that are comparable in capability to commercial offerings while remaining cost-free for institutions to deploy and maintain. The successful completion of all twenty specified algorithms and the validated performance across all workflow test scenarios confirm the technical feasibility and academic value of the proposed system.
+
+As educational institutions increasingly recognize the direct impact of classroom infrastructure quality on student learning outcomes, platforms such as this become essential tools for maintaining high-quality academic environments. The modular architecture of the Classmap Maintenance Monitoring System ensures that future enhancements---from mobile applications to predictive maintenance---can be integrated without disrupting the working core, positioning it as a long-term, adaptable solution for campus facility management.
+
+% ============================================
+% REFERENCES
+% ============================================
+\begin{singlespace}
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{REFERENCES}
+
+\bibitem{gis2021}
+\textbf{Wang, L., et al.} (2021), Research and Development of University Facility Maintenance Management System Based on GIS and Indoor Map, \textit{International Journal of Electrical and Computer Engineering}, 11(4), 3102--3112.
+
+\bibitem{smartcampus2025}
+\textbf{Li, Z., Chen, H., and Xu, M.} (2025), A Comprehensive Survey of Smart Campus Resource Information Management in the Era of Internet of Things, \textit{IEEE Access}, 13, 44210--44235.
+
+\bibitem{assetmgmt2022}
+\textbf{Zhou, F. and Yang, R.} (2022), Design and Research of Asset Management System of University Laboratory Equipment Based on Data Mining and Analysis, \textit{Proceedings of the 2022 IEEE International Conference on Computing}, 78--84.
+
+\bibitem{bim2024}
+\textbf{Patel, S. and Mehrotra, A.} (2024), A New Approach to 3D Facilities Management in Buildings Using GIS and BIM Integration, \textit{MDPI Applied Sciences}, 14(5), 2015.
+
+\bibitem{qrasset2025}
+\textbf{Rajan, V., Nair, S., and Krishnan, T.} (2025), Smart Asset Tracking and Monitoring for Resource Optimization in Educational Institutions, \textit{International Journal of Innovative Research}, 13(2), 551--560.
+
+\bibitem{ahp2022}
+\textbf{Prasetya, D., Wirawan, T., and Harsono, B.} (2022), Decision Support System for Education Building Maintenance Priority Strategy Using Analytical Hierarchy Process (AHP), \textit{Journal of Physics: Conference Series}, 2394, 012023.
+
+\bibitem{cuer2025}
+\textbf{Mendez, R. and Santos, F.} (2025), Maintenance Prioritization of School Buildings Based on Integrated Cost-User Effectiveness Ratio (CUER), \textit{Buildings (MDPI)}, 15(3), 412.
+
+\bibitem{django2024}
+\textbf{Django Software Foundation.} (2024), \textit{Django Documentation, Version 4.2}. [Online]. Available: https://docs.djangoproject.com/en/4.2/
+
+\bibitem{fabricjs2023}
+\textbf{Fabric.js Contributors.} (2023), \textit{Fabric.js: HTML5 Canvas Library, Version 5.3.0}. [Online]. Available: http://fabricjs.com/
+
+\bibitem{chartjs2024}
+\textbf{Chart.js Contributors.} (2024), \textit{Chart.js: Simple yet Flexible JavaScript Charting Library, Version 4.4.0}. [Online]. Available: https://www.chartjs.org/
+
+\bibitem{grievance2025}
+\textbf{Sharma, A. and Verma, P.} (2025), Smart Campus Grievance Management System, \textit{International Journal of Research Publication and Reviews (IJRPR)}, 6(1), 1201--1208.
+
+\bibitem{campuscare2025}
+\textbf{Rao, K. and Pillai, M.} (2025), CampusCare: A Smart QR-Based Fault Reporting System for Educational Institutions, \textit{Journal of Emerging Technologies and Innovative Research (JETIR)}, 12(2), c45--c52.
+
+\bibitem{collegereporting2024}
+\textbf{Nair, A., Joseph, B., and Thomas, C.} (2024), College Issue Reporting System, \textit{International Research Journal of Modernization in Engineering Technology and Science (IRJMETS)}, 6(8), 4122--4129.
+
+\bibitem{realtimecampus2024}
+\textbf{Suresh, R. and Kumar, V.} (2024), Real-Time Smart System for Complaint Information System in Campus: Code of Conduct and Infrastructure, \textit{ResearchGate Preprint}.
+
+\bibitem{webbasedreporting2005}
+\textbf{Rosenbloom, S. T., et al.} (2005), Development of a Web-based Event Reporting System in an Academic Environment, \textit{Journal of the American Medical Informatics Association (JAMIA)}, 12(5), 583--590.
+
+\bibitem{qrgis2019}
+\textbf{Bakar, A. and Hassan, R.} (2019), QR Code Supported GIS Web System for University Facility Damage Report, \textit{International Journal of Engineering and Advanced Technology (IJEAT)}, 9(1), 6024--6029.
+
+\end{thebibliography}
+\end{singlespace}
+
+% ============================================
+% APPENDIX A: DATABASE SCHEMA
+% ============================================
+\appendix
+
+\chapter{DATABASE SCHEMA AND MODEL RELATIONSHIPS}
+
+This appendix presents the complete database schema of the Classmap Maintenance Monitoring System, including all model fields, data types, constraints, and inter-model relationships.
+
+\section{ENTITY RELATIONSHIP OVERVIEW}
+
+The system's data model consists of eight primary entities connected through foreign key and one-to-one relationships. The hierarchical spatial chain (Building $\rightarrow$ Floor $\rightarrow$ Classroom $\rightarrow$ Asset) forms the backbone of the schema, with Report serving as the central transactional entity linking users to spatial assets. Tables~\ref{tab:customuser} through~\ref{tab:report} detail the field-level specification of each model.
+
+\begin{table}[H]
+	\centering
+	\caption{accounts\_customuser --- Custom User Model}
+	\label{tab:customuser}
+	\begin{tabular}{|p{3.5cm}|p{2.5cm}|p{7cm}|}
+		\hline
+		\textbf{Field Name} & \textbf{Data Type} & \textbf{Description / Constraints} \\ \hline
+		username (PK) & CharField(150) & Registration number; auto-derived from email prefix; Primary Key \\ \hline
+		email & EmailField & Unique; must end with \texttt{@cea.ac.in}; used as USERNAME\_FIELD \\ \hline
+		role & CharField(20) & Choices: student, cr, maintenance, superadmin; default: student \\ \hline
+		full\_name & CharField(150) & Optional display name \\ \hline
+		department & CharField(100) & Optional department affiliation \\ \hline
+		profile\_picture & ImageField & Optional; uploaded to \texttt{profile\_pictures/YYYY/MM/DD/} \\ \hline
+		is\_email\_verified & BooleanField & Default False; for future OTP verification \\ \hline
+		class\_section & FK(ClassSection) & SET\_NULL on delete; related\_name='students' \\ \hline
+		assigned\_block & CharField(100) & Maintenance admin area assignment (e.g., Block A) \\ \hline
+		created\_at & DateTimeField & Auto-set on creation \\ \hline
+		updated\_at & DateTimeField & Auto-set on every save \\ \hline
+	\end{tabular}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\caption{accounts\_classsection --- Class Section Model}
+	\label{tab:classsection}
+	\begin{tabular}{|p{3.5cm}|p{2.5cm}|p{7cm}|}
+		\hline
+		\textbf{Field Name} & \textbf{Data Type} & \textbf{Description / Constraints} \\ \hline
+		id (PK) & BigAutoField & Auto-generated primary key \\ \hline
+		class\_no & CharField(50) & Unique section identifier (e.g., S3 CSA) \\ \hline
+		cr & OneToOneField & FK to CustomUser (role=cr); CR1 slot; SET\_NULL \\ \hline
+		cr2 & OneToOneField & FK to CustomUser (role=cr); CR2 slot; SET\_NULL \\ \hline
+		assigned\_classroom & OneToOneField & FK to Classroom; SET\_NULL; for report routing \\ \hline
+		created\_by & FK(CustomUser) & Maintenance admin who created the section; SET\_NULL \\ \hline
+		is\_active & BooleanField & Default True \\ \hline
+		created\_at & DateTimeField & Auto-set on creation \\ \hline
+	\end{tabular}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\caption{infrastructure\_building, infrastructure\_floor, infrastructure\_classroom}
+	\label{tab:spatial}
+	\begin{tabular}{|p{2.8cm}|p{2.8cm}|p{2.5cm}|p{5cm}|}
+		\hline
+		\textbf{Model} & \textbf{Field Name} & \textbf{Type} & \textbf{Notes} \\ \hline
+		Building & name & CharField(100) & Unique \\ \hline
+		Building & short\_code & CharField(10) & Unique; auto-derived from first 2 chars \\ \hline
+		Building & description & TextField & Optional \\ \hline
+		Floor & building & FK(Building) & PROTECT on delete \\ \hline
+		Floor & number & CharField(50) & e.g., Ground, 1st, 2nd; unique per building \\ \hline
+		Classroom & floor & FK(Floor) & PROTECT on delete \\ \hline
+		Classroom & name & CharField(50) & e.g., S-203, Lab-1; unique per floor \\ \hline
+		Classroom & capacity & PositiveIntegerField & Optional \\ \hline
+		Classroom & is\_exam\_hall & BooleanField & Triggers $M=2$ in priority formula \\ \hline
+		Classroom & assigned\_admin & FK(CustomUser) & Maintenance admin responsible for this room \\ \hline
+	\end{tabular}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\caption{infrastructure\_asset --- Classroom Asset Model}
+	\label{tab:asset}
+	\begin{tabular}{|p{3.5cm}|p{2.5cm}|p{7cm}|}
+		\hline
+		\textbf{Field Name} & \textbf{Data Type} & \textbf{Description / Constraints} \\ \hline
+		id (PK) & BigAutoField & Auto-generated primary key \\ \hline
+		classroom & FK(Classroom) & PROTECT on delete \\ \hline
+		asset\_type & CharField(20) & Choices: fan, light, projector, board, ac, chair, clock, door, window, switch, other \\ \hline
+		identifier & CharField(50) & Unique; auto-generated (e.g., FAN-S301-001); editable=False \\ \hline
+		position\_x & FloatField & X pixel coordinate on the classroom canvas \\ \hline
+		position\_y & FloatField & Y pixel coordinate on the classroom canvas \\ \hline
+		width & FloatField & Asset bounding box width in pixels; default 60.0 \\ \hline
+		height & FloatField & Asset bounding box height in pixels; default 60.0 \\ \hline
+		rotation & FloatField & Angular rotation in degrees; default 0.0 \\ \hline
+		is\_active & BooleanField & False = decommissioned, hidden from map \\ \hline
+		created\_at & DateTimeField & Auto-set on creation \\ \hline
+	\end{tabular}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\caption{reports\_report --- Core Report Model}
+	\label{tab:report}
+	\begin{tabular}{|p{3.5cm}|p{2.5cm}|p{7cm}|}
+		\hline
+		\textbf{Field Name} & \textbf{Data Type} & \textbf{Description / Constraints} \\ \hline
+		id (PK) & BigAutoField & Auto-generated primary key \\ \hline
+		reported\_by & FK(CustomUser) & PROTECT; limit\_choices\_to role=student \\ \hline
+		classroom & FK(Classroom) & PROTECT on delete \\ \hline
+		asset & FK(Asset) & SET\_NULL; NULL for Other-type reports \\ \hline
+		issue\_type & CharField(10) & Choices: mapped, other \\ \hline
+		description & TextField & Student-provided issue description \\ \hline
+		photo & ImageField & Optional; uploaded to \texttt{report\_photos/YYYY/MM/} \\ \hline
+		criticality & CharField(10) & Choices: low, medium, high; default: low \\ \hline
+		status & CharField(15) & Choices: pending\_cr, accepted, declined, in\_progress, resolved, rejected \\ \hline
+		cr\_comment & TextField & Mandatory for CR decisions; blank for mapped reports \\ \hline
+		priority\_score & IntegerField & Computed by $P=(B+A+F)\times M$; editable=False \\ \hline
+		created\_at & DateTimeField & Auto-set on creation \\ \hline
+		updated\_at & DateTimeField & Auto-set on every save \\ \hline
+	\end{tabular}
+\end{table}
+
+\section{DATABASE INDEXES}
+
+The following database indexes were created to ensure query performance on frequently accessed fields:
+
+\begin{itemize}
+	\item \texttt{reports\_report}: indexes on \texttt{status}, \texttt{classroom\_id}, \texttt{reported\_by\_id}, and \texttt{-priority\_score}
+	\item \texttt{accounts\_customuser}: indexes on \texttt{role} and \texttt{email}
+\end{itemize}
+
+These indexes directly support the most common query patterns: admin dashboard filtering by status and priority, student My Reports filtering by reporter, and role-based redirects.
+
+% ============================================
+% APPENDIX B: KEY SOURCE CODE LISTINGS
+% ============================================
+\chapter{KEY SOURCE CODE LISTINGS}
+
+This appendix presents the key source code files of the Classmap Maintenance Monitoring System. Code has been formatted for readability within the document layout.
+
+\section{PRIORITY SCORE ALGORITHM --- reports/models.py}
+
+\begin{lstlisting}[style=pythonstyle, caption={Priority Score Calculator and Report Model (reports/models.py)}, label={lst:priority}]
+from django.db import models
+from django.utils import timezone
+from accounts.models import CustomUser
+from infrastructure.models import Classroom, Asset
+
+
+class ReportStatus(models.TextChoices):
+    PENDING_CR  = "pending_cr",  "Pending CR Review"
+    ACCEPTED    = "accepted",    "Accepted by CR"
+    DECLINED    = "declined",    "Declined by CR"
+    IN_PROGRESS = "in_progress", "In Progress"
+    RESOLVED    = "resolved",    "Resolved"
+    REJECTED    = "rejected",    "Rejected"
+
+
+class ReportCriticality(models.TextChoices):
+    LOW    = "low",    "Low"
+    MEDIUM = "medium", "Medium"
+    HIGH   = "high",   "High"
+
+
+class IssueType(models.TextChoices):
+    MAPPED = "mapped", "Mapped Asset"
+    OTHER  = "other",  "Other / General"
+
+
+def calculate_priority_score(criticality, created_at,
+                              is_exam_hall, has_photo):
+    """
+    Priority Score Formula:
+        base      = Low:1 / Medium:3 / High:5
+        age_bonus = min(days_old, 10)
+        photo_bonus = 1 if photo else 0
+        exam_mult = 2 if exam hall else 1
+        score = (base + age_bonus + photo_bonus) * exam_mult
+    """
+    base_map = {
+        ReportCriticality.LOW:    1,
+        ReportCriticality.MEDIUM: 3,
+        ReportCriticality.HIGH:   5,
+    }
+    base      = base_map.get(criticality, 1)
+    days_old  = (timezone.now() - created_at).days \
+                if created_at else 0
+    age_bonus = min(days_old, 10)
+    exam_mult = 2 if is_exam_hall else 1
+    photo_bonus = 1 if has_photo else 0
+    return (base + age_bonus + photo_bonus) * exam_mult
+
+
+class Report(models.Model):
+    reported_by    = models.ForeignKey(
+        CustomUser, on_delete=models.PROTECT,
+        related_name='reports',
+        limit_choices_to={'role': 'student'})
+    classroom      = models.ForeignKey(
+        Classroom, on_delete=models.PROTECT,
+        related_name='reports')
+    asset          = models.ForeignKey(
+        Asset, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='reports')
+    issue_type     = models.CharField(
+        max_length=10, choices=IssueType.choices,
+        default=IssueType.OTHER)
+    description    = models.TextField()
+    photo          = models.ImageField(
+        upload_to='report_photos/%Y/%m/',
+        null=True, blank=True)
+    criticality    = models.CharField(
+        max_length=10, choices=ReportCriticality.choices,
+        default=ReportCriticality.LOW)
+    status         = models.CharField(
+        max_length=15, choices=ReportStatus.choices,
+        default=ReportStatus.PENDING_CR)
+    cr_comment     = models.TextField(blank=True)
+    priority_score = models.IntegerField(
+        default=0, editable=False)
+    created_at     = models.DateTimeField(auto_now_add=True)
+    updated_at     = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-priority_score', '-created_at']
+        indexes  = [
+            models.Index(fields=['status']),
+            models.Index(fields=['classroom']),
+            models.Index(fields=['-priority_score']),
+        ]
+
+    def save(self, *args, **kwargs):
+        timestamp = self.created_at \
+                    if self.created_at else timezone.now()
+        self.priority_score = calculate_priority_score(
+            criticality  = self.criticality,
+            created_at   = timestamp,
+            is_exam_hall = self.classroom.is_exam_hall,
+            has_photo    = bool(self.photo),
+        )
+        super().save(*args, **kwargs)
+\end{lstlisting}
+
+\section{CUSTOM USER MODEL --- accounts/models.py}
+
+\begin{lstlisting}[style=pythonstyle, caption={CustomUser and ClassSection Models (accounts/models.py)}, label={lst:customuser}]
+from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.db import models
+from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
+
+
+class UserRole(models.TextChoices):
+    STUDENT     = "student",     "Student"
+    CR          = "cr",          "Class Representative"
+    MAINTENANCE = "maintenance", "Maintenance Admin"
+    SUPERADMIN  = "superadmin",  "Super Admin"
+
+
+class CustomUserManager(BaseUserManager):
+    def _create_user(self, email, password, **extra_fields):
+        if not email:
+            raise ValueError("The Email field must be set")
+        email    = self.normalize_email(email)
+        username = email.split('@')[0].strip().lower()
+        user     = self.model(
+            email=email, username=username, **extra_fields)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_user(self, email, password=None, **extra_fields):
+        extra_fields.setdefault('is_staff', False)
+        extra_fields.setdefault('is_superuser', False)
+        return self._create_user(email, password, **extra_fields)
+
+    def create_superuser(self, email, password=None,
+                         **extra_fields):
+        extra_fields.setdefault('is_staff', True)
+        extra_fields.setdefault('is_superuser', True)
+        return self._create_user(email, password, **extra_fields)
+
+
+class CustomUser(AbstractUser):
+    username = models.CharField(
+        max_length=150, primary_key=True,
+        verbose_name='Registration Number')
+    email = models.EmailField(_('email address'), unique=True)
+    role  = models.CharField(
+        max_length=20, choices=UserRole.choices,
+        default=UserRole.STUDENT)
+    is_email_verified = models.BooleanField(default=False)
+    class_section = models.ForeignKey(
+        'ClassSection', on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='students')
+    assigned_block  = models.CharField(
+        max_length=100, blank=True)
+    full_name       = models.CharField(max_length=150, blank=True)
+    department      = models.CharField(max_length=100, blank=True)
+    profile_picture = models.ImageField(
+        upload_to='profile_pictures/%Y/%m/%d/',
+        null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    USERNAME_FIELD  = 'email'
+    REQUIRED_FIELDS = []
+    objects         = CustomUserManager()
+
+    def clean(self):
+        super().clean()
+        if self.email and \
+           not self.email.lower().endswith('@cea.ac.in'):
+            raise ValidationError(
+                _("Only @cea.ac.in email addresses are allowed."))
+
+    def save(self, *args, **kwargs):
+        if not self.username and self.email:
+            self.username = self.email.split('@')[0].strip().lower()
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    @property
+    def managed_section(self):
+        try:
+            return self.managed_class
+        except Exception:
+            pass
+        try:
+            return self.managed_class_secondary
+        except Exception:
+            return None
+
+
+class ClassSection(models.Model):
+    class_no = models.CharField(max_length=50, unique=True)
+    cr  = models.OneToOneField(
+        CustomUser, on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='managed_class',
+        limit_choices_to={'role': UserRole.CR})
+    cr2 = models.OneToOneField(
+        CustomUser, on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='managed_class_secondary',
+        limit_choices_to={'role': UserRole.CR})
+    assigned_classroom = models.OneToOneField(
+        'infrastructure.Classroom',
+        on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='assigned_section')
+    created_by = models.ForeignKey(
+        CustomUser, on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='created_sections')
+    is_active  = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.class_no
+\end{lstlisting}
+
+\section{REPORT SUBMISSION VIEW --- reports/views.py}
+
+\begin{lstlisting}[style=pythonstyle, caption={Report Submission View with Duplicate Prevention (reports/views.py)}, label={lst:submitview}]
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from .models import Report, ReportStatus, IssueType
+from .forms import ReportSubmitForm
+from infrastructure.models import Classroom, Asset
+
+
+@login_required
+def submit_report(request, classroom_id, asset_id=None):
+    """
+    GET  -> show the report form.
+    POST -> validate, duplicate-check, save.
+    asset_id present -> MAPPED report.
+    asset_id absent  -> OTHER report.
+    """
+    classroom  = get_object_or_404(Classroom, id=classroom_id)
+    asset      = None
+    issue_type = IssueType.OTHER
+
+    if asset_id:
+        asset      = get_object_or_404(
+            Asset, id=asset_id, classroom=classroom)
+        issue_type = IssueType.MAPPED
+
+        # Duplicate active report check
+        existing = Report.objects.filter(
+            asset=asset,
+            status__in=[
+                ReportStatus.PENDING_CR,
+                ReportStatus.ACCEPTED,
+                ReportStatus.IN_PROGRESS,
+            ]
+        ).first()
+
+        if existing:
+            messages.warning(
+                request,
+                f"An active report already exists for "
+                f"{asset.identifier} "
+                f"(Status: {existing.get_status_display()}). "
+                "No duplicate reports until current is resolved."
+            )
+            return redirect(
+                'reports:classroom_map',
+                classroom_id=classroom_id)
+
+    if request.method == 'POST':
+        form = ReportSubmitForm(
+            request.POST, request.FILES,
+            classroom=classroom,
+            asset=asset,
+            issue_type=issue_type,
+        )
+        if form.is_valid():
+            report = form.save(user=request.user, commit=True)
+            messages.success(
+                request,
+                f"Report submitted! Your ID is #{report.id}.")
+            return redirect('reports:my_reports')
+    else:
+        form = ReportSubmitForm(
+            classroom=classroom,
+            asset=asset,
+            issue_type=issue_type,
+        )
+
+    context = {
+        'form':       form,
+        'classroom':  classroom,
+        'asset':      asset,
+        'issue_type': issue_type,
+        'selected_criticality':
+            form['criticality'].value() or 'low',
+    }
+    return render(request, 'reports/submit_report.html', context)
+\end{lstlisting}
+
+\section{URL CONFIGURATION --- reports/urls.py}
+
+\begin{lstlisting}[style=pythonstyle, caption={Complete URL Configuration for the Reports Application (reports/urls.py)}, label={lst:urls}]
+from django.urls import path
+from . import views
+
+app_name = 'reports'
+
+urlpatterns = [
+    # Student flow
+    path('select-classroom/',
+         views.select_classroom,
+         name='select_classroom'),
+    path('classroom/<int:classroom_id>/map/',
+         views.classroom_map_view,
+         name='classroom_map'),
+    path('submit/<int:classroom_id>/',
+         views.submit_report,
+         name='submit_report'),
+    path('submit/<int:classroom_id>/<int:asset_id>/',
+         views.submit_report,
+         name='submit_report_asset'),
+    path('my-reports/',
+         views.my_reports,
+         name='my_reports'),
+    path('my-reports/<int:report_id>/edit/',
+         views.edit_report,
+         name='edit_report'),
+    path('my-reports/<int:report_id>/delete/',
+         views.delete_report,
+         name='delete_report'),
+
+    # CR flow
+    path('cr/moderate/',
+         views.cr_moderate,
+         name='cr_moderate'),
+    path('cr/decide/<int:report_id>/',
+         views.cr_submit_decision,
+         name='cr_submit_decision'),
+
+    # Admin flow
+    path('admin/all/',
+         views.admin_reports,
+         name='admin_reports'),
+    path('admin/pdf/',
+         views.admin_report_pdf,
+         name='admin_report_pdf'),
+    path('admin/update-status/<int:report_id>/',
+         views.admin_update_status,
+         name='admin_update_status'),
+    path('admin/transfer-classroom/<int:classroom_id>/',
+         views.transfer_classroom,
+         name='transfer_classroom'),
+]
+\end{lstlisting}
+
+\section{INFRASTRUCTURE MODELS --- infrastructure/models.py}
+
+\begin{lstlisting}[style=pythonstyle, caption={Spatial Infrastructure Models: Building, Floor, Classroom, Asset (infrastructure/models.py)}, label={lst:inframodels}]
+from django.db import models
+from accounts.models import CustomUser
+
+
+class Building(models.Model):
+    name        = models.CharField(max_length=100, unique=True)
+    short_code  = models.CharField(
+        max_length=10, blank=True, unique=True)
+    description = models.TextField(blank=True)
+    created_at  = models.DateTimeField(auto_now_add=True)
+    updated_at  = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
+class Floor(models.Model):
+    building = models.ForeignKey(
+        Building, on_delete=models.PROTECT,
+        related_name='floors')
+    number      = models.CharField(max_length=50)
+    description = models.TextField(blank=True)
+
+    class Meta:
+        unique_together = ['building', 'number']
+        ordering = ['building__name', 'number']
+
+    def __str__(self):
+        return f"{self.number} - {self.building.name}"
+
+
+class Classroom(models.Model):
+    floor          = models.ForeignKey(
+        Floor, on_delete=models.PROTECT,
+        related_name='classrooms')
+    name           = models.CharField(max_length=50)
+    capacity       = models.PositiveIntegerField(
+        null=True, blank=True)
+    is_exam_hall   = models.BooleanField(default=False)
+    assigned_admin = models.ForeignKey(
+        CustomUser, on_delete=models.SET_NULL,
+        null=True, blank=True,
+        limit_choices_to={'role': 'maintenance'},
+        related_name='assigned_classrooms')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ['floor', 'name']
+
+    def __str__(self):
+        return f"{self.name} ({self.floor})"
+
+
+class Asset(models.Model):
+    ASSET_TYPES = (
+        ('fan',       'Ceiling Fan'),
+        ('light',     'Tube Light / LED'),
+        ('projector', 'Projector'),
+        ('board',     'Whiteboard / Blackboard'),
+        ('ac',        'Air Conditioner'),
+        ('chair',     'Chair / Desk'),
+        ('clock',     'Wall Clock'),
+        ('door',      'Door'),
+        ('window',    'Window'),
+        ('switch',    'Electrical Switch Board'),
+        ('other',     'Other / Miscellaneous'),
+    )
+
+    classroom   = models.ForeignKey(
+        Classroom, on_delete=models.PROTECT,
+        related_name='assets')
+    asset_type  = models.CharField(
+        max_length=20, choices=ASSET_TYPES)
+    identifier  = models.CharField(
+        max_length=50, unique=True, editable=False)
+    position_x  = models.FloatField()
+    position_y  = models.FloatField()
+    width       = models.FloatField(default=60.0)
+    height      = models.FloatField(default=60.0)
+    rotation    = models.FloatField(default=0.0)
+    is_active   = models.BooleanField(default=True)
+    created_at  = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        if not self.identifier:
+            prefix = self.asset_type.upper()[:3]
+            last = Asset.objects.filter(
+                classroom=self.classroom,
+                asset_type=self.asset_type
+            ).order_by('id').last()
+            next_num = 1 if not last else \
+                int(last.identifier.split('-')[-1]) + 1
+            self.identifier = \
+                f"{prefix}-{self.classroom.name}-{next_num:03d}"
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.get_asset_type_display()} {self.identifier}"
+\end{lstlisting}
+
+\end{document}

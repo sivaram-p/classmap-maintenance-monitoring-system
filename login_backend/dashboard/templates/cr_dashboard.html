@@ -156,11 +156,11 @@
 
 {# ── Moderation Section ── #}
 <div class="action-section">
-    <div class="action-title">📋 Report Moderation</div>
+    <div class="action-title"><i data-lucide="clipboard-list" class="lucide"></i> Report Moderation</div>
 
     {% if reports_to_moderate > 0 %}
     <div class="pending-alert">
-        ⚠️ {{ reports_to_moderate }} report{{ reports_to_moderate|pluralize }} need{{ reports_to_moderate|pluralize:"s," }} your decision!
+        <i data-lucide="alert-triangle" class="lucide"></i> {{ reports_to_moderate }} report{{ reports_to_moderate|pluralize }} need{{ reports_to_moderate|pluralize:"s," }} your decision!
     </div>
     {% endif %}
 
@@ -171,24 +171,24 @@
 
     <div class="action-btns">
         <a href="{% url 'reports:cr_moderate' %}" class="action-btn primary">
-            ⚖️ Go to Moderation Panel
+            <i data-lucide="scale" class="lucide"></i> Go to Moderation Panel
         </a>
     </div>
 </div>
 
 {# ── Student Management Section ── #}
 <div class="action-section">
-    <div class="action-title">👥 Class: {{ class_section }}</div>
+    <div class="action-title"><i data-lucide="users" class="lucide"></i> Class: {{ class_section }}</div>
     <p class="tip-text">
         Add or remove students from your class section. Only your Maintenance Admin can assign you as CR.
     </p>
     <div class="action-btns">
         <a href="{% url 'dashboard:cr_students' %}" class="action-btn glass">
-            👥 View My Students ({{ students_count }})
+            <i data-lucide="users" class="lucide"></i> View My Students ({{ students_count }})
         </a>
         {% if class_section %}
         <a href="{% url 'reports:classroom_map' managed_classroom_id %}" class="action-btn glass" style="{% if not managed_classroom_id %}pointer-events:none;opacity:.5{% endif %}">
-            🗺️ My Classroom Map
+            <i data-lucide="map" class="lucide"></i> My Classroom Map
         </a>
         {% endif %}
     </div>
